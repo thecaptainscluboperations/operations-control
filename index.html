@@ -1,0 +1,2350 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Captains Club — Operations Dashboard</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts (Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --primary: #0b3c5d;
+      --primary-light: #1d5b82;
+      --accent: #328cc1;
+      --bg: #f4f7f9;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #616e7c;
+      --border: #d9e2ec;
+      --success: #1b7a43;
+      --danger: #b42318;
+      --warn: #b54708;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #e8eef3; }
+    ::-webkit-scrollbar-thumb { background: #bcccdc; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9fb3c8; }
+
+    /* Top Global Navigation */
+    .global-header {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(11, 60, 93, 0.18);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .nav-pill {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.82);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+    .nav-pill:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .nav-pill.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Inventory Module Styles (Preserved & Scoped) */
+    .inv-container {
+      max-width: 1180px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+    }
+
+    .inv-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .inv-tab-btn {
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: all 0.15s ease;
+    }
+    .inv-tab-btn:hover { border-color: var(--primary-light); }
+    .inv-tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .inv-tab-panel { display: none; }
+    .inv-tab-panel.active { display: block; }
+
+    .inv-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .inv-kpi {
+      background: var(--card);
+      padding: 16px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .inv-kpi .label { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+    .inv-kpi .value { font-size: 1.7rem; font-weight: 700; margin-top: 4px; color: var(--primary); }
+    .inv-kpi .value.low { color: var(--danger); }
+
+    .inv-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .inv-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .inv-input, .inv-select, .inv-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.93rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .inv-input:focus, .inv-select:focus, .inv-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(50, 140, 193, 0.15);
+    }
+    .inv-search-box { max-width: 320px; }
+
+    .inv-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    .inv-table th, .inv-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .inv-table th {
+      background: #f0f4f8;
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .inv-table-wrap { overflow-x: auto; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .badge-ok { background: #e6f4ea; color: var(--success); }
+    .badge-low { background: #fdecec; color: var(--danger); }
+    .badge-in { background: #e0f2fe; color: #0369a1; }
+    .badge-out { background: #fef3c7; color: var(--warn); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .inv-btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+    .inv-btn:hover { opacity: 0.92; }
+    .inv-btn-primary { background: var(--primary); color: #fff; }
+    .inv-btn-primary:hover { background: var(--primary-light); }
+    .inv-btn-secondary { background: #e4ebf1; color: var(--text); }
+    .inv-btn-danger { background: #fdecec; color: var(--danger); }
+
+    .inv-msg {
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-top: 12px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .inv-msg.success { background: #e6f4ea; color: var(--success); display: block; }
+    .inv-msg.error { background: #fdecec; color: var(--danger); display: block; }
+
+    .radio-row { display: flex; gap: 18px; margin-bottom: 14px; flex-wrap: wrap; }
+    .radio-row label { display: flex; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; }
+
+    /* Custom modal dialog (replaces native confirm) */
+    .inv-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 60, 93, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .inv-modal-backdrop.open { display: flex; }
+    .inv-modal-box {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 400px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+    }
+    .inv-modal-box h4 { margin: 0 0 8px; color: var(--primary); font-size: 1.1rem; font-weight: 700; }
+    .inv-modal-box p { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+    .inv-modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+    /* Collapsible Filter Dropdown */
+    .filter-dropdown-panel {
+      display: none;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .filter-dropdown-panel.open { display: block; }
+
+    /* Print Styles */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
+      .print-card { border: 1px solid #ccc !important; background: white !important; color: black !important; box-shadow: none !important; }
+      .print-text-dark { color: #000 !important; }
+      #report-modal { position: static !important; background: white !important; padding: 0 !important; }
+      #app-view-home, #app-view-inventory, #insp-main-content { display: none !important; }
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- GLOBAL PERSISTENT HEADER & NAVIGATION -->
+  <header class="global-header no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center justify-between">
+        <button onclick="switchModule('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+          <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-xl shadow-sm group-hover:bg-white/20 transition">
+            ⚓
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight">
+              The Captains Club
+            </h1>
+            <p class="text-[11px] sm:text-xs text-sky-100/85 font-medium">Operations Dashboard</p>
+          </div>
+        </button>
+
+        <!-- Mobile Menu Toggle -->
+        <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white" aria-label="Toggle navigation menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav id="global-nav-links" class="hidden md:flex flex-col md:flex-row md:items-center gap-1.5 pt-2 md:pt-0 border-t border-white/15 md:border-none">
+        <button onclick="switchModule('home')" id="nav-mod-home" class="nav-pill active">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Operations Home</span>
+        </button>
+        <button onclick="switchModule('inspections')" id="nav-mod-inspections" class="nav-pill">
+          <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+          <span>Weekly Inspections &amp; Deep Cleaning</span>
+        </button>
+        <button onclick="switchModule('inventory')" id="nav-mod-inventory" class="nav-pill">
+          <i data-lucide="package" class="w-4 h-4"></i>
+          <span>Spare Parts Inventory</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MODULE 1: OPERATIONS HOME (LANDING MAIN DASHBOARD)                    -->
+  <!-- ===================================================================== -->
+  <div id="app-view-home" class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Hero / Welcome Banner -->
+    <section class="rounded-2xl p-6 sm:p-8 text-white shadow-md relative overflow-hidden" style="background: linear-gradient(135deg, #0b3c5d 0%, #1d5b82 65%, #328cc1 100%);">
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-semibold text-sky-50 mb-3">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            Fleet Operations Active
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Welcome to Operations Control</h2>
+          <p class="text-sm text-sky-100/90 mt-1.5 max-w-2xl">
+            Manage weekly boat safety inspections, mandatory deep cleaning verification, and spare parts inventory across all 8 fleet cities from one unified dashboard.
+          </p>
+        </div>
+        <div class="bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-left md:text-right shrink-0">
+          <p class="text-[11px] uppercase tracking-wider text-sky-100/80 font-semibold">Today's Date</p>
+          <p id="home-live-date" class="text-sm sm:text-base font-bold text-white mt-0.5">—</p>
+          <p class="text-[11px] text-emerald-300 font-semibold mt-1">Local &amp; Cloud Ready</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live KPI Summary Row -->
+    <section id="home-city-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <!-- Populated dynamically with the 8 fleet cities and their boat counts -->
+    </section>
+
+    <!-- Two Large Module Launch Cards -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Inspections Card -->
+      <div class="bg-white border border-[#d9e2ec] rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-[#328cc1] transition flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="p-3 rounded-xl bg-[#e0f2fe] text-[#0b3c5d]">
+              <i data-lucide="clipboard-check" class="w-6 h-6"></i>
+            </div>
+            <span id="home-card-insp-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-[#f0f4f8] text-[#0b3c5d] border border-[#d9e2ec]">0 Saved Logs</span>
+          </div>
+          <h3 class="text-xl font-extrabold text-[#0b3c5d]">Weekly Inspections &amp; Deep Cleaning</h3>
+          <p class="text-sm text-[#616e7c] mt-2 leading-relaxed">
+            Conduct mandatory deep cleaning verification, 23-point safety &amp; readiness checklists, license expiry tracking, and generate printable PDF audit sheets.
+          </p>
+        </div>
+        <div class="mt-6 pt-4 border-t border-[#d9e2ec] flex items-center justify-between">
+          <span class="text-xs font-semibold text-[#616e7c]">6 Audit Categories &bull; Live Sync</span>
+          <button onclick="switchModule('inspections')" class="px-4 py-2.5 rounded-xl bg-[#0b3c5d] hover:bg-[#1d5b82] text-white text-sm font-bold transition inline-flex items-center gap-2 shadow-sm">
+            <span>Open Inspections</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Inventory Card -->
+      <div class="bg-white border border-[#d9e2ec] rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-[#328cc1] transition flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="p-3 rounded-xl bg-[#e6f4ea] text-[#1b7a43]">
+              <i data-lucide="package" class="w-6 h-6"></i>
+            </div>
+            <span id="home-card-inv-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-[#f0f4f8] text-[#0b3c5d] border border-[#d9e2ec]">0 In Stock</span>
+          </div>
+          <h3 class="text-xl font-extrabold text-[#0b3c5d]">Spare Parts Inventory</h3>
+          <p class="text-sm text-[#616e7c] mt-2 leading-relaxed">
+            Track current stock levels, receive new spare parts shipments, log parts fitted onto specific boats by city, and filter complete audit history with CSV export.
+          </p>
+        </div>
+        <div class="mt-6 pt-4 border-t border-[#d9e2ec] flex items-center justify-between">
+          <span id="home-card-inv-low" class="text-xs font-semibold text-[#b42318]">0 Low Stock</span>
+          <button onclick="switchModule('inventory')" class="px-4 py-2.5 rounded-xl bg-[#0b3c5d] hover:bg-[#1d5b82] text-white text-sm font-bold transition inline-flex items-center gap-2 shadow-sm">
+            <span>Open Inventory</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent Activity Snapshots -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Latest Spare Parts Transactions -->
+      <div class="bg-white border border-[#d9e2ec] rounded-2xl p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#d9e2ec]">
+          <h4 class="text-sm font-extrabold text-[#0b3c5d] flex items-center gap-2">
+            <i data-lucide="arrow-left-right" class="w-4 h-4 text-[#328cc1]"></i>
+            Recent Spare Parts Transactions
+          </h4>
+          <button onclick="switchModule('inventory'); invSwitchTab('history', document.getElementById('inv-btn-history'));" class="text-xs font-bold text-[#328cc1] hover:underline">View All</button>
+        </div>
+        <div id="home-recent-inventory" class="space-y-3"></div>
+      </div>
+
+      <!-- Latest Inspection Reports -->
+      <div class="bg-white border border-[#d9e2ec] rounded-2xl p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#d9e2ec]">
+          <h4 class="text-sm font-extrabold text-[#0b3c5d] flex items-center gap-2">
+            <i data-lucide="file-check-2" class="w-4 h-4 text-[#328cc1]"></i>
+            Recent Inspection Logs
+          </h4>
+          <button onclick="switchModule('inspections'); inspSwitchTab('history');" class="text-xs font-bold text-[#328cc1] hover:underline">View All</button>
+        </div>
+        <div id="home-recent-inspections" class="space-y-3"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODULE 2: WEEKLY INSPECTIONS AND DEEP CLEANING                        -->
+  <!-- ===================================================================== -->
+  <div id="app-view-inspections" class="hidden flex-grow">
+    <div id="insp-main-content" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-6">
+
+      <!-- Module Sub-Header Bar -->
+      <div class="no-print bg-white border border-[#d9e2ec] rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="p-2.5 bg-[#0b3c5d] rounded-xl shadow-sm shrink-0">
+            <i data-lucide="anchor" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black tracking-tight text-[#0b3c5d] leading-none">
+              INSPECTION
+            </h2>
+            <p class="text-xs sm:text-sm text-[#616e7c] mt-1 font-medium">Weekly Safety Inspection, Deep Cleaning &amp; Operational Audit</p>
+            <div class="mt-2 flex flex-wrap items-center gap-2">
+              <div class="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-md bg-[#f0f4f8] border border-[#d9e2ec]">
+                <span class="text-[10px] uppercase font-bold tracking-wider text-[#616e7c]">City:</span>
+                <span id="header-city-name" class="text-xs font-mono font-bold text-[#b54708]">ABU DHABI</span>
+              </div>
+              <div class="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-md bg-[#e0f2fe] border border-[#bae6fd]">
+                <span class="text-[10px] uppercase font-bold tracking-wider text-[#0369a1]">Boat:</span>
+                <span id="header-vessel-name" class="text-xs font-mono font-black text-[#0b3c5d]">SELECT BOAT</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Module Sub-Tabs -->
+        <div class="flex items-center gap-2">
+          <button onclick="inspSwitchTab('inspection')" id="nav-inspection-btn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 bg-[#0b3c5d] text-white shadow-sm">
+            <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+            <span>Active Audit</span>
+          </button>
+          <button onclick="inspSwitchTab('history')" id="nav-history-btn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 bg-white text-[#1f2933] hover:bg-[#f0f4f8] border border-[#d9e2ec]">
+            <i data-lucide="history" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Saved Logs</span>
+            <span id="history-count-badge" class="px-2 py-0.5 text-xs bg-[#e0f2fe] text-[#0b3c5d] rounded-full font-bold ml-1">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Boat & Inspector Details Card -->
+      <div class="bg-white border border-[#d9e2ec] rounded-2xl p-5 shadow-sm flex flex-col justify-between space-y-4">
+        <div>
+          <h3 class="text-xs font-bold text-[#616e7c] uppercase tracking-wider mb-3 flex items-center gap-2">
+            <i data-lucide="ship" class="w-4 h-4 text-[#328cc1]"></i>
+            Boat &amp; Inspector Details
+          </h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div>
+              <label for="city-select" class="block text-xs font-semibold text-[#1f2933] mb-1">Select Your City *</label>
+              <div class="relative">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#b54708] absolute left-3 top-2.5 z-10 pointer-events-none"></i>
+                <select id="city-select" onchange="handleCityChange()" oninput="handleCityChange()" class="w-full bg-white border border-[#d9e2ec] rounded-xl pl-8 pr-3 py-2 text-xs font-extrabold text-[#0b3c5d] focus:outline-none focus:ring-2 focus:ring-[#328cc1] transition cursor-pointer">
+                  <option value="">-- Select City --</option>
+                  <option value="DUBAI">DUBAI</option>
+                  <option value="ABU DHABI" selected>ABU DHABI</option>
+                  <option value="MUSCAT">MUSCAT</option>
+                  <option value="AL MANAMA">AL MANAMA</option>
+                  <option value="DOHA">DOHA</option>
+                  <option value="JEDDAH">JEDDAH</option>
+                  <option value="KUWAIT CITY">KUWAIT CITY</option>
+                  <option value="RAS AL KHAIMAH">RAS AL KHAIMAH</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="boat-select" class="block text-xs font-semibold text-[#1f2933] mb-1">Boat Name *</label>
+              <div class="relative">
+                <i data-lucide="anchor" class="w-3.5 h-3.5 text-[#616e7c] absolute left-3 top-2.5 z-10 pointer-events-none"></i>
+                <select id="boat-select" onchange="handleBoatChange()" oninput="handleBoatChange()" class="w-full bg-white border border-[#d9e2ec] rounded-xl pl-8 pr-2 py-2 text-xs font-bold text-[#0b3c5d] focus:outline-none focus:ring-2 focus:ring-[#328cc1] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                  <option value="">-- Select Boat --</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="license-exp-date" class="block text-xs font-semibold text-[#1f2933] mb-1 flex items-center justify-between">
+                <span>License Expiry</span>
+                <span id="license-expiry-status" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded"></span>
+              </label>
+              <input type="date" id="license-exp-date" value="" onchange="updateVesselIdentity()" class="w-full bg-white border border-[#d9e2ec] rounded-xl px-2 py-2 text-xs text-[#1f2933] focus:outline-none focus:ring-2 focus:ring-[#328cc1] transition" />
+            </div>
+
+            <div>
+              <label for="inspector-name" class="block text-xs font-semibold text-[#1f2933] mb-1">Inspected By *</label>
+              <div class="relative">
+                <i data-lucide="user" class="w-4 h-4 text-[#616e7c] absolute left-3 top-2.5 z-10 pointer-events-none"></i>
+                <select id="inspector-name" class="w-full bg-white border border-[#d9e2ec] rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-[#1f2933] focus:outline-none focus:ring-2 focus:ring-[#328cc1] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                  <option value="">-- Select Inspector --</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-[#1f2933] mb-1">Date</label>
+                <input type="date" id="inspection-date" class="w-full bg-white border border-[#d9e2ec] rounded-xl px-2 py-2 text-xs text-[#1f2933] focus:outline-none focus:ring-2 focus:ring-[#328cc1] transition" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#1f2933] mb-1">Shift</label>
+                <select id="inspection-shift" class="w-full bg-white border border-[#d9e2ec] rounded-xl px-2 py-2 text-xs text-[#1f2933] focus:outline-none focus:ring-2 focus:ring-[#328cc1] transition">
+                  <option value="Morning Shift">Morning</option>
+                  <option value="Afternoon Shift">Afternoon</option>
+                  <option value="Evening Shift">Evening</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="license-status-tag" class="pt-3 border-t border-[#d9e2ec] flex flex-wrap justify-between items-center gap-2 text-xs text-[#616e7c]">
+          <span>Boat: <strong id="vessel-display-tag" class="text-[#0b3c5d] font-bold">Not Selected</strong></span>
+          <span>License Exp: <strong id="license-display-tag" class="text-[#b54708] font-bold">dd/mm/yyyy</strong></span>
+        </div>
+      </div>
+
+      <!-- TAB 1: ACTIVE INSPECTION -->
+      <div id="tab-inspection" class="space-y-6">
+        <!-- Deep Cleaning Mandatory Status Card -->
+        <div id="deep-clean-card" class="rounded-2xl p-5 border shadow-sm transition-all bg-white border-[#d9e2ec] relative overflow-hidden">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative z-10">
+            <div class="flex items-start space-x-3.5">
+              <div id="deep-clean-icon-bg" class="p-3 rounded-2xl bg-[#f0f4f8] text-[#616e7c] border border-[#d9e2ec] shrink-0">
+                <i data-lucide="sparkles" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <div class="flex items-center space-x-2 flex-wrap gap-y-1">
+                  <span class="text-xs font-extrabold tracking-wider uppercase px-2 py-0.5 rounded bg-[#fef3c7] text-[#b54708] border border-[#fde68a]">Deep Cleaning is Required</span>
+                  <span id="deep-clean-badge" class="text-xs font-bold px-2 py-0.5 rounded bg-[#fdecec] text-[#b42318] border border-[#fecdca]">NOT DONE ❎</span>
+                </div>
+                <h3 class="text-lg font-black text-[#0b3c5d] mt-1">Boat Deep Cleaning Status</h3>
+                <p id="deep-clean-msg" class="text-xs text-[#b42318] mt-0.5 font-medium">
+                  🚨 Deep cleaning must be completed (YES) before proceeding with the weekly inspection.
+                </p>
+              </div>
+            </div>
+
+            <!-- Mandatory Toggle Control -->
+            <div class="flex items-center space-x-3 bg-[#f4f7f9] p-2.5 rounded-xl border border-[#d9e2ec] shrink-0">
+              <span class="text-xs font-bold text-[#1f2933]">Boat Deep Cleaned?</span>
+              <div class="flex space-x-1.5">
+                <button onclick="setDeepCleaningStatus('yes')" id="dc-yes-btn" type="button" class="px-4 py-2 rounded-lg text-xs font-black transition flex items-center space-x-1.5 border bg-white border-[#d9e2ec] text-[#616e7c] hover:text-[#1f2933]">
+                  <i data-lucide="check" class="w-4 h-4"></i>
+                  <span>YES ✅</span>
+                </button>
+                <button onclick="setDeepCleaningStatus('no')" id="dc-no-btn" type="button" class="px-4 py-2 rounded-lg text-xs font-black transition flex items-center space-x-1.5 border bg-[#b42318] border-[#b42318] text-white shadow-sm">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                  <span>NO ❎</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Counters Card -->
+        <div class="bg-white border border-[#d9e2ec] rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <h3 class="text-xs font-bold text-[#616e7c] uppercase tracking-wider flex items-center gap-2">
+                <i data-lucide="bar-chart-3" class="w-4 h-4 text-[#328cc1]"></i>
+                Inspection Readiness Dashboard
+              </h3>
+              <span id="completion-percentage" class="text-xs font-extrabold px-3 py-1 bg-[#f0f4f8] text-[#0b3c5d] border border-[#d9e2ec] rounded-full">0% Complete</span>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-[#e4ebf1] h-3 rounded-full overflow-hidden mb-5 p-0.5">
+              <div id="progress-bar" class="h-full w-0 rounded-full transition-all duration-300" style="background: linear-gradient(90deg, #0b3c5d, #328cc1, #1b7a43);"></div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="bg-[#f8fafc] border border-[#d9e2ec] rounded-xl p-3 text-center">
+                <p class="text-xs text-[#616e7c] font-semibold">Check Items</p>
+                <p id="stat-total" class="text-2xl font-black text-[#0b3c5d] mt-0.5">25</p>
+              </div>
+              <div class="bg-[#e6f4ea] border border-[#b7e1c4] rounded-xl p-3 text-center">
+                <p class="text-xs text-[#1b7a43] font-bold">Passed (✅)</p>
+                <p id="stat-yes" class="text-2xl font-black text-[#1b7a43] mt-0.5">0</p>
+              </div>
+              <div class="bg-[#fdecec] border border-[#fecdca] rounded-xl p-3 text-center">
+                <p class="text-xs text-[#b42318] font-bold">Issues (❎)</p>
+                <p id="stat-no" class="text-2xl font-black text-[#b42318] mt-0.5">1</p>
+              </div>
+              <div class="bg-[#fef3c7] border border-[#fde68a] rounded-xl p-3 text-center">
+                <p class="text-xs text-[#b54708] font-bold">Unchecked / Pending</p>
+                <p id="stat-pending" class="text-2xl font-black text-[#b54708] mt-0.5">23</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-[#d9e2ec] flex flex-wrap gap-2 items-center justify-between">
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="setFilter('all')" id="filter-all" class="filter-btn text-xs px-3 py-1.5 rounded-lg font-bold transition bg-[#0b3c5d] text-white">All (23)</button>
+              <button onclick="setFilter('pending')" id="filter-pending" class="filter-btn text-xs px-3 py-1.5 rounded-lg font-bold transition text-[#616e7c] hover:bg-[#f0f4f8]">Pending (23)</button>
+              <button onclick="setFilter('yes')" id="filter-yes" class="filter-btn text-xs px-3 py-1.5 rounded-lg font-bold transition text-[#616e7c] hover:bg-[#f0f4f8]">Passed (YES)</button>
+              <button onclick="setFilter('no')" id="filter-no" class="filter-btn text-xs px-3 py-1.5 rounded-lg font-bold transition text-[#616e7c] hover:bg-[#f0f4f8]">Issues (NO)</button>
+            </div>
+
+            <div class="flex space-x-2">
+              <button onclick="applyPresetDefaults()" class="text-xs px-3 py-1.5 rounded-lg bg-[#f0f4f8] text-[#1f2933] hover:bg-[#e4ebf1] border border-[#d9e2ec] font-semibold transition flex items-center gap-1.5">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Items
+              </button>
+              <button onclick="markAllYes()" class="text-xs px-3 py-1.5 rounded-lg bg-[#e6f4ea] text-[#1b7a43] hover:bg-[#d1edd9] border border-[#b7e1c4] font-semibold transition flex items-center gap-1.5">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Mark All YES
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Locked / Warning Banner -->
+        <div id="locked-checklist-warning" class="bg-white border border-[#fde68a] rounded-2xl p-6 text-center space-y-2 shadow-sm">
+          <i id="lock-icon" data-lucide="alert-circle" class="w-8 h-8 text-[#b54708] mx-auto"></i>
+          <h3 id="lock-title" class="text-base font-bold text-[#0b3c5d] uppercase tracking-wider">Deep Cleaning Check Required</h3>
+          <p id="lock-desc" class="text-xs text-[#616e7c] max-w-xl mx-auto">
+            Please confirm boat deep cleaning status above. If deep cleaning is set to <strong class="text-[#1b7a43] underline">YES ✅</strong>, the full inspection checklist will unlock.
+          </p>
+        </div>
+
+        <!-- Dynamic Checklist Container -->
+        <div id="checklist-container" class="space-y-4 transition-all duration-300 opacity-30 pointer-events-none"></div>
+
+        <!-- Submit Card -->
+        <div id="submit-card" class="bg-white border border-[#d9e2ec] rounded-2xl p-5 shadow-sm space-y-4 opacity-30 pointer-events-none">
+          <div>
+            <label class="block text-sm font-bold text-[#0b3c5d] mb-2 flex items-center gap-2">
+              <i data-lucide="file-text" class="w-4 h-4 text-[#328cc1]"></i>
+              General Inspection Summary / Action Required Notes
+            </label>
+            <textarea id="general-notes" rows="3" placeholder="Enter overall inspection notes, work orders required, or missing items to restock..." class="w-full bg-white border border-[#d9e2ec] rounded-xl p-3 text-sm text-[#1f2933] focus:outline-none focus:ring-2 focus:ring-[#328cc1] transition placeholder:text-[#9fb3c8]"></textarea>
+          </div>
+
+          <div class="flex flex-col sm:flex-row justify-between items-center gap-4 pt-2">
+            <p class="text-xs text-[#616e7c]">
+              * All checklist items must be evaluated (YES or NO) before generating the final report.
+            </p>
+            <button onclick="saveInspectionReport()" class="w-full sm:w-auto px-8 py-3.5 bg-[#0b3c5d] hover:bg-[#1d5b82] text-white font-extrabold rounded-xl shadow-md transition flex items-center justify-center space-x-2">
+              <i data-lucide="save" class="w-5 h-5"></i>
+              <span>Save &amp; Generate Report</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: SAVED LOGS (HISTORY) -->
+      <div id="tab-history" class="hidden space-y-6">
+        <!-- Shared Fleet Sync Bar -->
+        <div class="bg-white border border-[#bae6fd] rounded-2xl p-4 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+          <div class="flex items-center space-x-3 w-full md:w-auto">
+            <div class="p-2.5 rounded-xl bg-[#e0f2fe] text-[#0369a1] border border-[#bae6fd] shrink-0">
+              <i data-lucide="cloud-lightning" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-black text-[#0b3c5d] flex items-center gap-2 flex-wrap">
+                Team Cloud Realtime Database
+                <span class="text-[10px] px-2 py-0.5 bg-[#e0f2fe] text-[#0369a1] border border-[#bae6fd] rounded font-mono">LIVE SYNC</span>
+              </h3>
+              <p class="text-xs text-[#616e7c] mt-0.5">Inspections saved on any smartphone or tablet are automatically synchronized live for all team members.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 w-full md:w-auto justify-end">
+            <button onclick="fetchCloudReports(true)" class="px-3.5 py-2 bg-[#0b3c5d] hover:bg-[#1d5b82] text-xs font-bold text-white rounded-xl transition flex items-center space-x-1.5 shadow-sm active:scale-95">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="sync-spin-icon"></i>
+              <span>Sync Now</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white border border-[#d9e2ec] rounded-2xl p-6 shadow-sm">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-[#d9e2ec]">
+            <div>
+              <h3 class="text-xl font-bold text-[#0b3c5d] flex items-center gap-2">
+                <i data-lucide="archive" class="w-5 h-5 text-[#328cc1]"></i>
+                Saved Inspection Records
+              </h3>
+              <p class="text-xs text-[#616e7c] mt-1">Review, filter, re-print, or export historical audit logs for your fleet.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="history-city-filter" onchange="renderHistoryList()" class="px-3 py-2 bg-white border border-[#d9e2ec] rounded-xl text-xs font-bold text-[#0b3c5d] focus:outline-none focus:ring-2 focus:ring-[#328cc1]">
+                <option value="ALL">All Cities</option>
+                <option value="DUBAI">DUBAI</option>
+                <option value="ABU DHABI">ABU DHABI</option>
+                <option value="MUSCAT">MUSCAT</option>
+                <option value="AL MANAMA">AL MANAMA</option>
+                <option value="DOHA">DOHA</option>
+                <option value="JEDDAH">JEDDAH</option>
+                <option value="KUWAIT CITY">KUWAIT CITY</option>
+                <option value="RAS AL KHAIMAH">RAS AL KHAIMAH</option>
+              </select>
+              <button onclick="inspSwitchTab('inspection')" class="px-3.5 py-2 bg-[#0b3c5d] hover:bg-[#1d5b82] text-xs font-bold rounded-xl text-white transition flex items-center space-x-1.5 shadow-sm">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>Back to Inspection</span>
+              </button>
+              <button onclick="exportAllDataJSON()" class="px-3.5 py-2 bg-[#e4ebf1] hover:bg-[#d9e2ec] text-xs font-bold rounded-xl text-[#1f2933] transition flex items-center space-x-1.5">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Export JSON</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="history-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODULE 3: SPARE PARTS INVENTORY                                       -->
+  <!-- ===================================================================== -->
+  <div id="app-view-inventory" class="hidden flex-grow">
+    <div class="inv-container">
+      <!-- Navigation Tabs -->
+      <div class="inv-tabs">
+        <button id="inv-btn-stock" class="inv-tab-btn active" onclick="invSwitchTab('stock', this)">📦 Current Stock</button>
+        <button id="inv-btn-receive" class="inv-tab-btn" onclick="invSwitchTab('receive', this)">📥 Receive Parts</button>
+        <button id="inv-btn-use" class="inv-tab-btn" onclick="invSwitchTab('use', this)">🛠️ Fixed on Boat (Used)</button>
+        <button id="inv-btn-history" class="inv-tab-btn" onclick="invSwitchTab('history', this)">📜 Event History</button>
+      </div>
+
+      <!-- TAB 1: CURRENT STOCK -->
+      <section id="inv-tab-stock" class="inv-tab-panel active">
+        <div class="inv-kpis">
+          <div class="inv-kpi">
+            <div class="label">Total Unique Parts</div>
+            <div class="value" id="kpi-unique">0</div>
+          </div>
+          <div class="inv-kpi">
+            <div class="label">Total Items in Stock</div>
+            <div class="value" id="kpi-total">0</div>
+          </div>
+          <div class="inv-kpi">
+            <div class="label">Low Stock Items (&le; 3)</div>
+            <div class="value low" id="kpi-low">0</div>
+          </div>
+        </div>
+
+        <div class="inv-card">
+          <div class="inv-toolbar">
+            <h3 style="margin:0; color:var(--primary); font-weight:700;">Spare Parts Summary</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input type="text" id="searchInput" class="inv-input inv-search-box" placeholder="Search part name or boat..." oninput="invRenderAll()" />
+              <button type="button" class="inv-btn inv-btn-secondary" style="padding:9px 14px; font-size:0.86rem;" onclick="invExportCSV()">Export CSV</button>
+              <button type="button" class="inv-btn inv-btn-danger" style="padding:9px 14px; font-size:0.86rem;" onclick="invPromptResetData()">Reset Demo Data</button>
+            </div>
+          </div>
+          <div class="inv-table-wrap">
+            <table class="inv-table">
+              <thead>
+                <tr>
+                  <th>Part Name</th>
+                  <th>Received Qty</th>
+                  <th>Used Qty</th>
+                  <th>Remaining in Stock</th>
+                </tr>
+              </thead>
+              <tbody id="summaryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: RECEIVE PARTS -->
+      <section id="inv-tab-receive" class="inv-tab-panel">
+        <div class="inv-card">
+          <h3 style="margin-top:0; margin-bottom:14px; color:var(--primary); font-weight:700;">Add Stock Received</h3>
+          <div class="radio-row">
+            <label><input type="radio" name="partMode" value="existing" checked onchange="invTogglePartMode()" /> Select Existing Part</label>
+            <label><input type="radio" name="partMode" value="new" onchange="invTogglePartMode()" /> Add New Part Name</label>
+          </div>
+
+          <form onsubmit="invHandleReceive(event)">
+            <div class="form-grid">
+              <div class="form-group" id="existingPartWrap">
+                <label for="recExistingPart">Part Name</label>
+                <select id="recExistingPart" class="inv-select"></select>
+              </div>
+              <div class="form-group" id="newPartWrap" style="display:none;">
+                <label for="recNewPart">New Part Name</label>
+                <input type="text" id="recNewPart" class="inv-input" placeholder="e.g., Oil Filter 25HP" />
+              </div>
+              <div class="form-group">
+                <label for="recQty">Quantity Received</label>
+                <input type="number" id="recQty" class="inv-input" min="1" value="1" required />
+              </div>
+              <div class="form-group">
+                <label for="recCity">City</label>
+                <select id="recCity" class="inv-select" required></select>
+              </div>
+              <div class="form-group">
+                <label for="recRemarks">Remarks</label>
+                <input type="text" id="recRemarks" class="inv-input" placeholder="Supplier, PO #, or notes" />
+              </div>
+            </div>
+            <div style="margin-top:14px;">
+              <button type="submit" class="inv-btn inv-btn-primary">Submit Received Stock</button>
+            </div>
+            <div id="receiveMsg" class="inv-msg"></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 3: FIXED ON BOAT (USED) -->
+      <section id="inv-tab-use" class="inv-tab-panel">
+        <div class="inv-card">
+          <h3 style="margin-top:0; margin-bottom:14px; color:var(--primary); font-weight:700;">Record Part Used / Fixed on Boat</h3>
+          <form onsubmit="invHandleUse(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="usePart">Select Spare Part</label>
+                <select id="usePart" class="inv-select" onchange="invUpdateAvailableHint()"></select>
+                <small id="availableHint" style="color:var(--muted); display:block; margin-top:4px;"></small>
+              </div>
+              <div class="form-group">
+                <label for="useQty">Quantity Used</label>
+                <input type="number" id="useQty" class="inv-input" min="1" value="1" required />
+              </div>
+              <div class="form-group">
+                <label for="useCity">City</label>
+                <select id="useCity" class="inv-select" onchange="invUpdateBoatOptions()" required></select>
+              </div>
+              <div class="form-group">
+                <label for="useBoat">Fixed On Boat (Boat Name)</label>
+                <select id="useBoat" class="inv-select" required></select>
+              </div>
+              <div class="form-group">
+                <label for="useRemarks">Remarks / Repair Reason</label>
+                <input type="text" id="useRemarks" class="inv-input" placeholder="e.g., Routine replacement" />
+              </div>
+            </div>
+            <div style="margin-top:14px;">
+              <button type="submit" class="inv-btn inv-btn-primary">Log Used Stock</button>
+            </div>
+            <div id="useMsg" class="inv-msg"></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 4: TRANSACTION HISTORY -->
+      <section id="inv-tab-history" class="inv-tab-panel">
+        <div class="inv-card">
+          <div class="inv-toolbar">
+            <h3 style="margin:0; color:var(--primary); font-weight:700;">Complete Storekeeper Transaction History</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="inv-btn inv-btn-secondary" style="padding:7px 14px;font-size:0.88rem;" id="filterToggleBtn" onclick="invToggleHistoryFilters()">Filters ▾</button>
+            </div>
+          </div>
+
+          <div id="historyFilterPanel" class="filter-dropdown-panel">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="histDate">Date</label>
+                <input type="date" id="histDate" class="inv-input" oninput="invRenderHistory()" />
+              </div>
+              <div class="form-group">
+                <label for="histCity">City</label>
+                <select id="histCity" class="inv-select" onchange="invUpdateHistoryBoatOptions(); invRenderHistory();"></select>
+              </div>
+              <div class="form-group">
+                <label for="histBoat">Boat Name</label>
+                <select id="histBoat" class="inv-select" onchange="invRenderHistory()"></select>
+              </div>
+              <div class="form-group">
+                <label for="histType">Type</label>
+                <select id="histType" class="inv-select" onchange="invRenderHistory()">
+                  <option value="">All Types</option>
+                  <option value="RECEIVED">RECEIVED</option>
+                  <option value="USED">USED</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="histPart">Part Name</label>
+                <select id="histPart" class="inv-select" onchange="invRenderHistory()"></select>
+              </div>
+            </div>
+            <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+              <button type="button" class="inv-btn inv-btn-secondary" style="padding:7px 12px;font-size:0.85rem;" onclick="invClearHistoryFilters()">Clear Filters</button>
+            </div>
+          </div>
+
+          <div class="inv-table-wrap">
+            <table class="inv-table">
+              <thead>
+                <tr>
+                  <th>Date / Time</th>
+                  <th>Part Name</th>
+                  <th>Type</th>
+                  <th>Quantity</th>
+                  <th>City</th>
+                  <th>Boat Name</th>
+                  <th>Remarks</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS & TOASTS                                                       -->
+  <!-- ===================================================================== -->
+
+  <!-- Printable Inspection Report Modal -->
+  <div id="report-modal" class="hidden fixed inset-0 z-50 bg-[#0b3c5d]/50 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+    <div class="max-w-4xl mx-auto bg-white border border-[#d9e2ec] rounded-2xl shadow-2xl overflow-hidden print-card">
+      <div class="no-print bg-[#f0f4f8] px-5 py-3.5 border-b border-[#d9e2ec] flex items-center justify-between">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-[#0b3c5d]">Inspection Report Preview</span>
+        <div class="flex items-center space-x-2">
+          <button onclick="window.print()" class="px-4 py-1.5 bg-[#0b3c5d] hover:bg-[#1d5b82] text-white text-xs font-bold rounded-lg transition flex items-center space-x-1.5 shadow-sm">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>View / Save PDF</span>
+          </button>
+          <button onclick="inspCloseModal()" class="px-3 py-1.5 bg-[#e4ebf1] hover:bg-[#d9e2ec] text-[#1f2933] text-xs font-bold rounded-lg transition">
+            Close
+          </button>
+        </div>
+      </div>
+      <div id="modal-content" class="p-6 space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- Inventory Confirmation Modal -->
+  <div id="invConfirmModal" class="inv-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="inv-modal-box">
+      <h4 id="invModalTitle">Confirm Action</h4>
+      <p id="invModalMessage">Are you sure?</p>
+      <div class="inv-modal-actions">
+        <button class="inv-btn inv-btn-secondary" onclick="invCloseModal()">Cancel</button>
+        <button class="inv-btn inv-btn-danger" id="invModalConfirmBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 bg-[#0b3c5d] border border-[#1d5b82] text-white px-4 py-3 rounded-xl shadow-2xl flex items-center space-x-3 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div id="toast-icon" class="text-sky-300"></div>
+    <span id="toast-message" class="text-xs font-bold"></span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: GLOBAL NAVIGATION & LANDING DASHBOARD                     -->
+  <!-- ===================================================================== -->
+  <script>
+    function switchModule(moduleName) {
+      const views = {
+        home: document.getElementById('app-view-home'),
+        inspections: document.getElementById('app-view-inspections'),
+        inventory: document.getElementById('app-view-inventory')
+      };
+      const navs = {
+        home: document.getElementById('nav-mod-home'),
+        inspections: document.getElementById('nav-mod-inspections'),
+        inventory: document.getElementById('nav-mod-inventory')
+      };
+
+      Object.keys(views).forEach(key => {
+        if (views[key]) views[key].classList.toggle('hidden', key !== moduleName);
+        if (navs[key]) navs[key].classList.toggle('active', key === moduleName);
+      });
+
+      // Close mobile menu after selection
+      const navLinks = document.getElementById('global-nav-links');
+      if (navLinks && window.innerWidth < 768) {
+        navLinks.classList.add('hidden');
+      }
+
+      if (moduleName === 'home') {
+        refreshHomeDashboard();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleMobileMenu() {
+      const navLinks = document.getElementById('global-nav-links');
+      if (navLinks) navLinks.classList.toggle('hidden');
+    }
+
+    function refreshHomeDashboard() {
+      // Live Date
+      const dateEl = document.getElementById('home-live-date');
+      if (dateEl) {
+        dateEl.textContent = new Date().toLocaleDateString('en-US', {
+          weekday: 'short', year: 'numeric', month: 'short', day: 'numeric'
+        });
+      }
+
+      // Inventory Metrics
+      const txList = (typeof invLoadTransactions === 'function') ? invLoadTransactions() : [];
+      const summary = (typeof invGetSummary === 'function') ? invGetSummary(txList) : [];
+      const totalStock = summary.reduce((acc, s) => acc + s.remaining, 0);
+      const lowStock = summary.filter(s => s.remaining <= 3).length;
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('home-card-inv-badge', `${totalStock} In Stock`);
+      setTxt('home-card-inv-low', `${lowStock} Low Stock Alert${lowStock === 1 ? '' : 's'}`);
+
+      // Inspection Metrics
+      const reports = Array.isArray(savedReports) ? savedReports : [];
+      setTxt('home-card-insp-badge', `${reports.length} Saved Log${reports.length === 1 ? '' : 's'}`);
+
+      // 8 City KPI Cards (Boats Available per City)
+      const cityKpisEl = document.getElementById('home-city-kpis');
+      if (cityKpisEl && typeof FLEET_DIRECTORY !== 'undefined') {
+        cityKpisEl.innerHTML = Object.entries(FLEET_DIRECTORY).map(([city, data]) => {
+          const boatCount = Array.isArray(data.boats) ? data.boats.length : 0;
+          return `
+            <div class="bg-white border border-[#d9e2ec] rounded-xl p-4 shadow-sm hover:border-[#328cc1] transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[#0b3c5d] tracking-wide">${invEscapeHtml(city)}</span>
+                <i data-lucide="anchor" class="w-4 h-4 text-[#328cc1]"></i>
+              </div>
+              <p class="text-2xl sm:text-3xl font-extrabold text-[#0b3c5d] mt-2">${boatCount}</p>
+              <p class="text-[11px] text-[#616e7c] mt-0.5">${boatCount === 1 ? 'Boat Available' : 'Boats Available'}</p>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Recent Inventory Transactions (Latest 3)
+      const invRecentEl = document.getElementById('home-recent-inventory');
+      if (invRecentEl) {
+        const latestTx = [...txList].reverse().slice(0, 3);
+        if (!latestTx.length) {
+          invRecentEl.innerHTML = `<p class="text-xs text-[#616e7c] text-center py-6">No spare parts transactions recorded yet.</p>`;
+        } else {
+          invRecentEl.innerHTML = latestTx.map(tx => `
+            <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#f8fafc] border border-[#d9e2ec]">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-[#0b3c5d] truncate">${invEscapeHtml(tx.partName)}</p>
+                <p class="text-[11px] text-[#616e7c] mt-0.5 truncate">${invEscapeHtml(tx.boat ? `${tx.boat} (${tx.city})` : (tx.city || 'Warehouse'))} &bull; ${invEscapeHtml(tx.timestamp)}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="badge ${tx.type === 'RECEIVED' ? 'badge-in' : 'badge-out'}">${tx.type}</span>
+                <span class="text-xs font-extrabold text-[#1f2933]">${tx.qty}</span>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+
+      // Recent Inspection Reports (Latest 3)
+      const inspRecentEl = document.getElementById('home-recent-inspections');
+      if (inspRecentEl) {
+        const latestRep = reports.slice(0, 3);
+        if (!latestRep.length) {
+          inspRecentEl.innerHTML = `<p class="text-xs text-[#616e7c] text-center py-6">No saved inspection logs yet.</p>`;
+        } else {
+          inspRecentEl.innerHTML = latestRep.map(rep => `
+            <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#f8fafc] border border-[#d9e2ec]">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-[#0b3c5d] truncate">${invEscapeHtml(rep.vessel || 'Unknown Boat')} <span class="text-[#b54708]">(${invEscapeHtml(rep.city || '—')})</span></p>
+                <p class="text-[11px] text-[#616e7c] mt-0.5 truncate">Inspector: ${invEscapeHtml(rep.inspector || 'Anonymous')} &bull; ${invEscapeHtml(rep.date || '')}</p>
+              </div>
+              <button onclick="switchModule('inspections'); inspSwitchTab('history'); viewSavedReport('${rep.id}');" class="px-2.5 py-1 rounded-lg bg-[#e0f2fe] text-[#0369a1] text-[11px] font-bold hover:bg-[#bae6fd] transition shrink-0">
+                View
+              </button>
+            </div>
+          `).join('');
+        }
+      }
+    }
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: MODULE 2 (WEEKLY INSPECTIONS & DEEP CLEANING)             -->
+  <!-- ===================================================================== -->
+  <script>
+    const FLEET_DIRECTORY = {
+      "DUBAI": {
+        boats: [
+          "Phenom 13", "Phenom 5", "Phenom 6", "Regal 14", "Four Winns", "Regal 15",
+          "Star Craft SCX", "Phenom 12", "Maxum", "Sea Ray 7", "Bayliner 1", "Regal 16",
+          "Silver Craft HT 8", "Bayliner Cabin", "Sea Ray 8", "Silver Craft HT 9",
+          "Sea Ray 5 (DH)", "Phenom 18", "Regal 17", "Regal 18", "Silver Craft 11",
+          "Regal 19", "Regal 21", "Beneteau 52", "MasterCraft Wakesurfing", "Regal 12",
+          "Regal 1", "Voodoo 1", "Dino 1", "Chaparral 2", "XR-7 (3)", "Voodoo 5",
+          "Regal 4", "Voodoo 6", "Rinker 2", "FS 275 Bowrider", "Sea Ray 2",
+          "Silver Craft 2", "Phenom 2", "Phenom 4", "Silver Craft 4", "COBALT",
+          "Fs Yacht 1", "Regal 10 Cabin", "Regal 13", "Regal 7", "Regal 8",
+          "Doral 3 Cabin", "Voodoo 7", "Chaparral 3", "Phenom 20 (CM)", "Asm 4",
+          "Sea Master 12", "Sea Master 5", "Voodoo 8", "Voodoo 2", "Phenom 21",
+          "Sea Master 4", "Sea Master 10", "Phenom 14", "Phenom 15", "Regal 5",
+          "Phenom 3", "Sea Master 3", "Phenom 10", "Dino 3", "Dino 4", "Sea Master 1",
+          "Silver Craft 6", "ASM 3 (JHM)", "Dino 6", "ASM 6", "Sea Master 15",
+          "Al Hayarri 34 2"
+        ],
+        inspectors: [
+          "BENARD DISONGE OBIE", "ALEX PICHAI", "OJEI ELVIS ATEM", "GODSWILL UNCHENNA",
+          "SAMANTHA KUMARA", "DHANUSH RAMLINGHAM", "AKILRAJ RAJU", "ETIENNE ZELUIE",
+          "CHARLIE VILLANUEVA", "PETER SSEMATIMBA", "GILBERT EPIE", "ELVIS EBAICHA AKO",
+          "HERVE EKWE LONGUE", "JUNIOR JUMA MUTAGUBYA", "BORIS FOYAN",
+          "SHALINDU SAKALASOORIYAGE", "TIBIN ROMARIO", "AHMED KHAIRY", "AFZAL MUHAMMAD",
+          "SONE FRITZ", "PROSPER FERDINANT", "ROLAND ATABE", "ARSEINE JATTA",
+          "RAJA DEVA DEVARAJAN", "GREENIF RAJU", "JOSPEN KWASI", "HUSAMA MAKUBO",
+          "JOSEPH MUWEREZA", "CONRAD BONAM", "ISAAC KIPROP KIPSANG"
+        ]
+      },
+      "ABU DHABI": {
+        boats: [
+          "Sea Master 13", "House Boat", "Al Hayarri 1", "Regal 20", "Silver Craft HT 10",
+          "ASM 10", "Phenom 17", "Voodoo 10", "Regal 2", "Phenom 11", "Sea Ray 6",
+          "Dino 9", "Voodoo 9", "Silver Craft 3", "Sea Master 6", "Dino 8", "XR-7 (1)",
+          "Dino 2", "Voodoo 4", "Gulf Craft 31", "Silver Craft 5", "ASM 1",
+          "Silver Craft 7", "Regal 11", "Sea Ray 3", "Sea Ray 4", "ASM 2",
+          "Four Winns Signature", "Tige", "Phenom 9", "Sea Master 8", "Phenom 1",
+          "Bayliner VR", "Dino 5", "Regal 9", "Regal 6", "Star Craft SC", "XR-7 (2)",
+          "Hipster", "H240", "Star Craft Coastal", "Fs 205", "Sea Master  2",
+          "Sea Master  14", "Phenom 19", "Sea Master 11"
+        ],
+        inspectors: [
+          "TOCHUKWU OKOLI", "NORMEL JAGORII", "HERMANN BRICE", "RAHUL TANDEL",
+          "JANY YESUDHAS", "ARIEL ANGELO", "EMMANUEL OSEI", "RUHUL KUDDUS GAZI",
+          "ETIENNE MOLAR", "SHABU UDDIN NURU NABI", "JUSTIN FRANCISCO",
+          "DESTINY AFOASEH", "RONALD MUKISA", "VALENTINE OKON",
+          "LOKURGE AMINDU DULARA", "RAVINDU KALHARA", "FARLANE DRICK",
+          "ZAKARI ABDUL RACHMAN", "CHARLES NTAMBI"
+        ]
+      },
+      "MUSCAT": {
+        boats: ["Din0 7", "Asm 7", "Silver Craft 36 CC", "Asm 8", "Phenom 16"],
+        inspectors: ["HAMID OSMAN", "CHRISTOPHER NJACHI", "LAWRENCE WASSAWA", "SABIR JUNAS MOKHA"]
+      },
+      "AL MANAMA": {
+        boats: ["Al Dhaen 310 CC", "Phenom 23 (BH)"],
+        inspectors: ["SUDHEESAN CHINDAN"]
+      },
+      "DOHA": {
+        boats: ["Sea Master 7", "Phenom 8", "Phenom 22", "Sea Master 16"],
+        inspectors: ["KHALPHAN MOHAMED BULUSH", "ANBU PRADU MARCELIN"]
+      },
+      "JEDDAH": {
+        boats: ["Silver Craft HT 15", "Asm 13"],
+        inspectors: ["HUSSAM SAMMAN", "JAMAL HAMEED SAEED SALEH", "CHRISTOPHER EDOZIE", "ANISH ARULAPPAN"]
+      },
+      "KUWAIT CITY": {
+        boats: ["Sea Master 9 (RAM)", "ASM 11", "Silver Craft HT 12", "ASM 12", "Silver Craft HT 14", "M Craft 32"],
+        inspectors: ["KANSHANA FERNANDO", "JACOB AWIREDU", "DIPESHBHAIL D TANDEL", "SAMUEL OGOCHUKWU", "CARLOS BUDROH"]
+      },
+      "RAS AL KHAIMAH": {
+        boats: ["Phenom 7", "Asm 5"],
+        inspectors: ["JITHIN SEBASTIAN"]
+      }
+    };
+
+    let VESSEL_INFO = { city: "ABU DHABI", name: "", licenseExp: "", deepCleaned: "no" };
+
+    const CHECKLIST_ITEMS = [
+      { id: 'stainless_polished', category: 'Deck & Hull Hardware', name: 'Stainless polished', detail: 'Check all railings, cleats & fittings polished' },
+      { id: 'anchors_2', category: 'Deck & Hull Hardware', name: '2 anchors', detail: 'check bow anchor & spare stern anchor with good ropes present' },
+      { id: 'life_ring', category: 'Safety Equipment', name: 'Life ring', detail: 'check life ring with rope' },
+      { id: 'anchor_lights', category: 'Navigation & Electrical', name: 'Anchor lights', detail: 'Anchor light functional?' },
+      { id: 'nav_lights', category: 'Navigation & Electrical', name: 'Navigation lights', detail: 'Port (Red) & Starboard (Green) running lights working?' },
+      { id: 'interior_lights', category: 'Navigation & Electrical', name: 'Interior lights', detail: 'All cabin & courtesy lights operational?' },
+      { id: 'two_clean_fenders', category: 'Deck & Hull Hardware', name: 'Two clean fenders', detail: 'Fenders cleaned & inflated?' },
+      { id: 'mooring_lines', category: 'Deck & Hull Hardware', name: 'Mooring lines', detail: 'Ropes & dock lines clean and in good condition?' },
+      { id: 'gps_sonar', category: 'Electronics & Dashboard', name: 'GPS sonar', detail: 'GPS sonar and fish finder operational?' },
+      { id: 'gps_cover', category: 'Electronics & Dashboard', name: 'GPS cover', detail: 'Protective sun cover stored & intact' },
+      { id: 'fire_extinguisher', category: 'Safety Equipment', name: 'Fire extinguisher', detail: 'Pressure gauge in green zone & pin intact' },
+      { id: 'first_aid_kit', category: 'Safety Equipment', name: 'First aid kit', detail: 'Fully stocked emergency medical kit and in good condition' },
+      { id: 'horn', category: 'Safety Equipment', name: 'Horn', detail: 'Loud & functional' },
+      { id: 'life_jackets', category: 'Safety Equipment', name: 'Life jackets', detail: 'Check adult & child PFD count & condition' },
+      { id: 'speakers', category: 'Electronics & Dashboard', name: 'Speakers', detail: 'Stereo & sound system clear' },
+      { id: 'dashboard_cover', category: 'Electronics & Dashboard', name: 'Dashboard cover', detail: 'Console canvas cover clean & present' },
+      { id: 'ladder', category: 'Deck & Hull Hardware', name: 'Ladder', detail: 'Swim boarding ladder securely attached' },
+      { id: 'cooler_box', category: 'Amenities & Cabin', name: 'Cooler box', detail: 'Cleaned, drained & ready for use' },
+      { id: 'bilge_pump', category: 'Engine & Mechanical', name: 'Bilge pump', detail: 'Automatic float switch & pump tested' },
+      { id: 'freshwater', category: 'Engine & Mechanical', name: 'Freshwater', detail: 'Water tank level & pump pressure verified' },
+      { id: 'tissue', category: 'Amenities & Cabin', name: 'Tissue', detail: 'Restroom tissue stocked' },
+      { id: 'bin_basket', category: 'Amenities & Cabin', name: 'Bin basket', detail: 'Trash bin empty and washed' },
+      { id: 'toilet_brush', category: 'Amenities & Cabin', name: 'Toilet brush', detail: 'Toilet brush & holder clean' }
+    ];
+
+    let currentInspection = {};
+    let savedReports = [];
+    let currentFilter = 'all';
+
+    function formatDateString(dateStr) {
+      if (!dateStr) return 'dd/mm/yyyy';
+      const parts = dateStr.split('-');
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : dateStr;
+    }
+
+    function isLicenseExpiredDate(dateStr) {
+      if (!dateStr) return false;
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const expDate = new Date(dateStr); expDate.setHours(0, 0, 0, 0);
+      return expDate < today;
+    }
+
+    function populateCityDropdowns(city) {
+      const boatSelect = document.getElementById('boat-select');
+      const inspectorSelect = document.getElementById('inspector-name');
+      const normalizedCity = (city || '').trim().toUpperCase();
+      const cityData = FLEET_DIRECTORY[normalizedCity];
+      if (!boatSelect || !inspectorSelect) return;
+
+      if (!normalizedCity || !cityData) {
+        boatSelect.innerHTML = '<option value="">-- Select City First --</option>';
+        boatSelect.disabled = true;
+        inspectorSelect.innerHTML = '<option value="">-- Select City First --</option>';
+        inspectorSelect.disabled = true;
+        return;
+      }
+
+      boatSelect.disabled = false;
+      boatSelect.innerHTML = '<option value="">-- Select Boat --</option>' +
+        cityData.boats.map(b => `<option value="${b.replace(/"/g, '&quot;')}">${b}</option>`).join('');
+      inspectorSelect.disabled = false;
+      inspectorSelect.innerHTML = '<option value="">-- Select Inspector --</option>' +
+        cityData.inspectors.map(i => `<option value="${i.replace(/"/g, '&quot;')}">${i}</option>`).join('');
+    }
+
+    function initInspectionState() {
+      currentInspection = {};
+      CHECKLIST_ITEMS.forEach(item => { currentInspection[item.id] = { status: null, remarks: '' }; });
+      renderChecklist();
+      updateDashboardStats();
+    }
+
+    function handleCityChange() {
+      const citySelect = document.getElementById('city-select');
+      const selectedCity = citySelect ? citySelect.value : '';
+      VESSEL_INFO.city = selectedCity;
+      VESSEL_INFO.name = '';
+      VESSEL_INFO.licenseExp = '';
+      populateCityDropdowns(selectedCity);
+      const dateInput = document.getElementById('license-exp-date'); if (dateInput) dateInput.value = '';
+      const notesInput = document.getElementById('general-notes'); if (notesInput) notesInput.value = '';
+      setDeepCleaningStatus('no', false);
+      initInspectionState();
+      updateVesselIdentity();
+      if (selectedCity) showToast(`Loaded ${selectedCity} boats & inspectors`, 'map-pin');
+    }
+
+    function handleBoatChange() {
+      const selectEl = document.getElementById('boat-select');
+      if (selectEl) VESSEL_INFO.name = selectEl.value;
+      const inspectorInput = document.getElementById('inspector-name'); if (inspectorInput) inspectorInput.value = '';
+      const dateInput = document.getElementById('license-exp-date'); if (dateInput) dateInput.value = '';
+      const notesInput = document.getElementById('general-notes'); if (notesInput) notesInput.value = '';
+      setDeepCleaningStatus('no', false);
+      initInspectionState();
+      updateVesselIdentity();
+      if (VESSEL_INFO.name) showToast(`Selected ${VESSEL_INFO.name}. Fields reset!`, 'rotate-ccw');
+    }
+
+    function updateVesselIdentity() {
+      const citySelect = document.getElementById('city-select'); if (citySelect) VESSEL_INFO.city = citySelect.value;
+      const nameSelect = document.getElementById('boat-select'); if (nameSelect) VESSEL_INFO.name = nameSelect.value;
+      const dateInput = document.getElementById('license-exp-date'); if (dateInput) VESSEL_INFO.licenseExp = dateInput.value;
+
+      const headerCity = document.getElementById('header-city-name'); if (headerCity) headerCity.innerText = VESSEL_INFO.city || 'SELECT CITY';
+      const headerVessel = document.getElementById('header-vessel-name'); if (headerVessel) headerVessel.innerText = VESSEL_INFO.name || 'SELECT BOAT';
+
+      const displayTag = document.getElementById('vessel-display-tag');
+      if (displayTag) {
+        displayTag.innerText = VESSEL_INFO.name ? `${VESSEL_INFO.name}${VESSEL_INFO.city ? ` (${VESSEL_INFO.city})` : ''}` : 'Not Selected';
+      }
+
+      const licTag = document.getElementById('license-display-tag');
+      const licStatusBadge = document.getElementById('license-expiry-status');
+      const isExpired = isLicenseExpiredDate(VESSEL_INFO.licenseExp);
+
+      if (dateInput) {
+        dateInput.className = isExpired
+          ? "w-full bg-white border-2 border-[#b42318] rounded-xl px-2 py-2 text-xs text-[#b42318] font-bold focus:outline-none focus:ring-2 focus:ring-[#b42318] transition"
+          : "w-full bg-white border border-[#d9e2ec] rounded-xl px-2 py-2 text-xs text-[#1f2933] focus:outline-none focus:ring-2 focus:ring-[#328cc1] transition";
+      }
+
+      if (licStatusBadge) {
+        if (VESSEL_INFO.licenseExp === '') {
+          licStatusBadge.className = "hidden";
+        } else if (isExpired) {
+          licStatusBadge.className = "text-[10px] font-black px-1.5 py-0.5 rounded bg-[#fdecec] text-[#b42318] border border-[#fecdca]";
+          licStatusBadge.innerText = "EXPIRED 🚨";
+        } else {
+          licStatusBadge.className = "text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#e6f4ea] text-[#1b7a43] border border-[#b7e1c4]";
+          licStatusBadge.innerText = "VALID ✅";
+        }
+      }
+
+      if (licTag) {
+        if (VESSEL_INFO.licenseExp === '') {
+          licTag.innerText = "dd/mm/yyyy";
+          licTag.className = "text-[#b54708] font-bold";
+        } else if (isExpired) {
+          licTag.innerText = `${formatDateString(VESSEL_INFO.licenseExp)} (EXPIRED 🚨)`;
+          licTag.className = "text-[#b42318] font-extrabold";
+        } else {
+          licTag.innerText = formatDateString(VESSEL_INFO.licenseExp);
+          licTag.className = "text-[#1b7a43] font-bold";
+        }
+      }
+      updateDashboardStats();
+    }
+
+    function setDeepCleaningStatus(status, notify = true) {
+      VESSEL_INFO.deepCleaned = status;
+      const yesBtn = document.getElementById('dc-yes-btn');
+      const noBtn = document.getElementById('dc-no-btn');
+      const badge = document.getElementById('deep-clean-badge');
+      const msg = document.getElementById('deep-clean-msg');
+      const card = document.getElementById('deep-clean-card');
+      const iconBg = document.getElementById('deep-clean-icon-bg');
+      const warningBanner = document.getElementById('locked-checklist-warning');
+      const checklistContainer = document.getElementById('checklist-container');
+      const submitCard = document.getElementById('submit-card');
+
+      if (status === 'yes') {
+        if (yesBtn) yesBtn.className = "px-4 py-2 rounded-lg text-xs font-black transition flex items-center space-x-1.5 border bg-[#1b7a43] border-[#1b7a43] text-white shadow-sm";
+        if (noBtn) noBtn.className = "px-4 py-2 rounded-lg text-xs font-black transition flex items-center space-x-1.5 border bg-white border-[#d9e2ec] text-[#616e7c] hover:text-[#1f2933]";
+        if (badge) { badge.innerText = "COMPLETED ✅"; badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-[#e6f4ea] text-[#1b7a43] border border-[#b7e1c4]"; }
+        if (msg) { msg.innerText = "✅ Prerequisite verified: Boat is deep cleaned. Inspection checklist unlocked."; msg.className = "text-xs text-[#1b7a43] mt-0.5 font-medium"; }
+        if (card) card.className = "rounded-2xl p-5 border shadow-sm transition-all bg-[#f2fbf5] border-[#b7e1c4] relative overflow-hidden";
+        if (iconBg) iconBg.className = "p-3 rounded-2xl bg-[#e6f4ea] text-[#1b7a43] border border-[#b7e1c4] shrink-0";
+        if (warningBanner) warningBanner.classList.add('hidden');
+        if (checklistContainer) checklistContainer.classList.remove('opacity-30', 'pointer-events-none');
+        if (submitCard) submitCard.classList.remove('opacity-30', 'pointer-events-none');
+        if (notify) showToast('Deep cleaning verified! Checklist unlocked.', 'check-circle');
+      } else {
+        if (noBtn) noBtn.className = "px-4 py-2 rounded-lg text-xs font-black transition flex items-center space-x-1.5 border bg-[#b42318] border-[#b42318] text-white shadow-sm";
+        if (yesBtn) yesBtn.className = "px-4 py-2 rounded-lg text-xs font-black transition flex items-center space-x-1.5 border bg-white border-[#d9e2ec] text-[#616e7c] hover:text-[#1f2933]";
+        if (badge) { badge.innerText = "NOT DONE ❎"; badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-[#fdecec] text-[#b42318] border border-[#fecdca]"; }
+        if (msg) { msg.innerText = "🚨 Deep cleaning must be completed (YES) before proceeding with the weekly inspection."; msg.className = "text-xs text-[#b42318] mt-0.5 font-medium"; }
+        if (card) card.className = "rounded-2xl p-5 border shadow-sm transition-all bg-white border-[#d9e2ec] relative overflow-hidden";
+        if (iconBg) iconBg.className = "p-3 rounded-2xl bg-[#f0f4f8] text-[#616e7c] border border-[#d9e2ec] shrink-0";
+        if (warningBanner) warningBanner.classList.remove('hidden');
+        if (checklistContainer) checklistContainer.classList.add('opacity-30', 'pointer-events-none');
+        if (submitCard) submitCard.classList.add('opacity-30', 'pointer-events-none');
+        if (notify) showToast('Checklist locked until deep cleaning is YES', 'lock');
+      }
+      updateDashboardStats();
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('checklist-container');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const categories = [...new Set(CHECKLIST_ITEMS.map(item => item.category))];
+      categories.forEach(cat => {
+        const catItems = CHECKLIST_ITEMS.filter(item => {
+          if (item.category !== cat) return false;
+          const st = currentInspection[item.id]?.status;
+          if (currentFilter === 'yes') return st === 'yes';
+          if (currentFilter === 'no') return st === 'no';
+          if (currentFilter === 'pending') return st !== 'yes' && st !== 'no';
+          return true;
+        });
+        if (catItems.length === 0) return;
+
+        const section = document.createElement('div');
+        section.className = "bg-white border border-[#d9e2ec] rounded-2xl overflow-hidden shadow-sm";
+
+        let rowsHtml = '';
+        catItems.forEach((item) => {
+          const itemIndex = CHECKLIST_ITEMS.findIndex(x => x.id === item.id) + 1;
+          const state = currentInspection[item.id] || { status: null, remarks: '' };
+          const isYes = state.status === 'yes';
+          const isNo = state.status === 'no';
+
+          rowsHtml += `
+            <div class="p-4 border-b border-[#d9e2ec] last:border-none hover:bg-[#f8fafc] transition flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center space-x-2">
+                  <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#f0f4f8] text-[#0b3c5d] border border-[#d9e2ec]">#${itemIndex}</span>
+                  <h4 class="text-sm font-bold text-[#1f2933]">${item.name}</h4>
+                </div>
+                <p class="text-xs text-[#616e7c] mt-1">${item.detail}</p>
+              </div>
+
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+                <input
+                  type="text"
+                  value="${(state.remarks || '').replace(/"/g, '&quot;')}"
+                  oninput="updateRemark('${item.id}', this.value)"
+                  placeholder="Add remarks / notes..."
+                  class="bg-white border border-[#d9e2ec] rounded-xl px-3 py-1.5 text-xs text-[#1f2933] placeholder:text-[#9fb3c8] focus:outline-none focus:ring-2 focus:ring-[#328cc1] w-full sm:w-56"
+                />
+                <div class="flex items-center space-x-1.5 shrink-0">
+                  <button type="button" onclick="setItemStatus('${item.id}', 'yes')" class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-xl text-xs font-black transition border flex items-center justify-center space-x-1 ${isYes ? 'bg-[#1b7a43] border-[#1b7a43] text-white shadow-sm' : 'bg-white border-[#d9e2ec] text-[#616e7c] hover:text-[#1f2933]'}">
+                    <span>YES ✅</span>
+                  </button>
+                  <button type="button" onclick="setItemStatus('${item.id}', 'no')" class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-xl text-xs font-black transition border flex items-center justify-center space-x-1 ${isNo ? 'bg-[#b42318] border-[#b42318] text-white shadow-sm' : 'bg-white border-[#d9e2ec] text-[#616e7c] hover:text-[#1f2933]'}">
+                    <span>NO ❎</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+
+        section.innerHTML = `
+          <div class="bg-[#f0f4f8] px-4 py-2.5 border-b border-[#d9e2ec] flex items-center justify-between">
+            <span class="text-xs font-black uppercase tracking-wider text-[#0b3c5d]">${cat}</span>
+            <span class="text-[11px] font-bold text-[#616e7c]">${catItems.length} item(s)</span>
+          </div>
+          <div>${rowsHtml}</div>
+        `;
+        container.appendChild(section);
+      });
+    }
+
+    function setItemStatus(id, status) {
+      if (!currentInspection[id]) currentInspection[id] = { status: null, remarks: '' };
+      currentInspection[id].status = status;
+      renderChecklist();
+      updateDashboardStats();
+    }
+
+    function updateRemark(id, value) {
+      if (!currentInspection[id]) currentInspection[id] = { status: null, remarks: '' };
+      currentInspection[id].remarks = value;
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.className = "filter-btn text-xs px-3 py-1.5 rounded-lg font-bold transition text-[#616e7c] hover:bg-[#f0f4f8]";
+      });
+      const activeBtn = document.getElementById(`filter-${filter}`);
+      if (activeBtn) activeBtn.className = "filter-btn text-xs px-3 py-1.5 rounded-lg font-bold transition bg-[#0b3c5d] text-white";
+      renderChecklist();
+    }
+
+    function markAllYes() {
+      if (VESSEL_INFO.deepCleaned !== 'yes') {
+        showToast('Set Deep Cleaning to YES first', 'lock');
+        return;
+      }
+      CHECKLIST_ITEMS.forEach(item => {
+        if (!currentInspection[item.id]) currentInspection[item.id] = { status: null, remarks: '' };
+        currentInspection[item.id].status = 'yes';
+      });
+      renderChecklist();
+      updateDashboardStats();
+      showToast('All 23 checklist items marked YES', 'check-circle-2');
+    }
+
+    function applyPresetDefaults() {
+      initInspectionState();
+      showToast('Checklist items reset to pending', 'rotate-ccw');
+    }
+
+    function updateDashboardStats() {
+      let yesCount = 0, noCount = 0, pendingCount = 0;
+      if (VESSEL_INFO.deepCleaned === 'yes') yesCount++; else noCount++;
+      const isExpired = isLicenseExpiredDate(VESSEL_INFO.licenseExp);
+      if (isExpired) noCount++; else if (VESSEL_INFO.licenseExp) yesCount++;
+
+      CHECKLIST_ITEMS.forEach(item => {
+        const st = currentInspection[item.id]?.status;
+        if (st === 'yes') yesCount++;
+        else if (st === 'no') noCount++;
+        else pendingCount++;
+      });
+
+      const totalItems = CHECKLIST_ITEMS.length + 2;
+      const evaluated = CHECKLIST_ITEMS.length - pendingCount;
+      const pct = Math.round((evaluated / CHECKLIST_ITEMS.length) * 100);
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+      setTxt('stat-total', totalItems);
+      setTxt('stat-yes', yesCount);
+      setTxt('stat-no', noCount);
+      setTxt('stat-pending', pendingCount);
+      setTxt('completion-percentage', `${pct}% Complete`);
+      const barEl = document.getElementById('progress-bar'); if (barEl) barEl.style.width = `${pct}%`;
+      setTxt('filter-all', `All (${CHECKLIST_ITEMS.length})`);
+      setTxt('filter-pending', `Pending (${pendingCount})`);
+    }
+
+    function loadSavedReports() {
+      try {
+        const stored = localStorage.getItem('voodoo10_inspections');
+        if (stored) savedReports = JSON.parse(stored);
+      } catch (e) { savedReports = []; }
+      updateHistoryBadge();
+    }
+
+    function updateHistoryBadge() {
+      const badge = document.getElementById('history-count-badge');
+      if (badge) badge.innerText = savedReports.length;
+    }
+
+    function inspSwitchTab(tab) {
+      const tabInspection = document.getElementById('tab-inspection');
+      const tabHistory = document.getElementById('tab-history');
+      const btnInspection = document.getElementById('nav-inspection-btn');
+      const btnHistory = document.getElementById('nav-history-btn');
+
+      if (tab === 'inspection') {
+        tabInspection.classList.remove('hidden');
+        tabHistory.classList.add('hidden');
+        btnInspection.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 bg-[#0b3c5d] text-white shadow-sm";
+        btnHistory.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 bg-white text-[#1f2933] hover:bg-[#f0f4f8] border border-[#d9e2ec]";
+      } else {
+        tabInspection.classList.add('hidden');
+        tabHistory.classList.remove('hidden');
+        btnHistory.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 bg-[#0b3c5d] text-white shadow-sm";
+        btnInspection.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 bg-white text-[#1f2933] hover:bg-[#f0f4f8] border border-[#d9e2ec]";
+        renderHistoryList();
+      }
+    }
+
+    function renderHistoryList() {
+      const container = document.getElementById('history-list');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const cityFilterEl = document.getElementById('history-city-filter');
+      const selectedCityFilter = cityFilterEl ? cityFilterEl.value : 'ALL';
+      const filteredReports = selectedCityFilter === 'ALL'
+        ? savedReports
+        : savedReports.filter(r => (r.city || '').toUpperCase() === selectedCityFilter);
+
+      if (filteredReports.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-[#616e7c]">
+            <i data-lucide="clipboard" class="w-12 h-12 mx-auto mb-3 opacity-40"></i>
+            <p class="text-sm font-medium">No saved inspection records found${selectedCityFilter !== 'ALL' ? ` for ${selectedCityFilter}` : ''}.</p>
+            <p class="text-xs mt-1">Complete an inspection on the Active Audit tab and click 'Save &amp; Generate Report'.</p>
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      filteredReports.forEach((rep) => {
+        let yesCount = 0, noCount = 0;
+        if (rep.deepCleaned === 'yes') yesCount++; else if (rep.deepCleaned === 'no') noCount++;
+        if (isLicenseExpiredDate(rep.licenseExp)) noCount++; else if (rep.licenseExp) yesCount++;
+        if (rep.items) {
+          Object.values(rep.items).forEach(it => { if (it.status === 'yes') yesCount++; if (it.status === 'no') noCount++; });
+        }
+        const isExpired = isLicenseExpiredDate(rep.licenseExp);
+
+        const card = document.createElement('div');
+        card.className = "bg-[#f8fafc] border border-[#d9e2ec] rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-[#328cc1] transition shadow-sm";
+        card.innerHTML = `
+          <div class="space-y-1">
+            <div class="flex items-center space-x-2 flex-wrap gap-y-1">
+              ${rep.city ? `<span class="text-[10px] font-black px-2 py-0.5 rounded bg-[#fef3c7] text-[#b54708] border border-[#fde68a] uppercase">${rep.city}</span>` : ''}
+              <span class="font-bold text-[#0b3c5d] text-base">${rep.vessel || 'Unknown Boat'}</span>
+              <span class="text-xs px-2.5 py-0.5 rounded bg-white text-[#1d5b82] border border-[#d9e2ec] font-mono font-bold">${rep.date || ''} (${rep.shift || ''})</span>
+              ${rep.deepCleaned === 'yes' ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#e6f4ea] text-[#1b7a43] border border-[#b7e1c4]">DEEP CLEANED</span>' : ''}
+              ${isExpired ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#fdecec] text-[#b42318] border border-[#fecdca]">LICENSE EXPIRED 🚨</span>' : ''}
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#e0f2fe] text-[#0369a1] border border-[#bae6fd] flex items-center gap-1">
+                <i data-lucide="cloud" class="w-3 h-3"></i> Cloud Synced
+              </span>
+            </div>
+            <p class="text-xs text-[#616e7c]">Inspector: <span class="text-[#1f2933] font-semibold">${rep.inspector || 'Anonymous'}</span></p>
+            ${rep.generalNotes ? `<p class="text-xs text-[#616e7c] italic line-clamp-1">"${rep.generalNotes}"</p>` : ''}
+          </div>
+
+          <div class="flex items-center space-x-4">
+            <div class="flex items-center space-x-2 text-xs font-bold">
+              <span class="px-2.5 py-1 rounded-lg bg-[#e6f4ea] text-[#1b7a43] border border-[#b7e1c4]">✅ ${yesCount} Passed</span>
+              <span class="px-2.5 py-1 rounded-lg bg-[#fdecec] text-[#b42318] border border-[#fecdca]">❎ ${noCount} Issues</span>
+            </div>
+            <div class="flex items-center space-x-1">
+              <button onclick='viewSavedReport("${rep.id}")' class="p-2 bg-[#e0f2fe] hover:bg-[#bae6fd] text-[#0369a1] rounded-lg border border-[#bae6fd] transition" title="View / Print Sheet">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+              </button>
+              <button onclick='deleteReport("${rep.id}")' class="p-2 bg-white hover:bg-[#fdecec] hover:text-[#b42318] text-[#616e7c] border border-[#d9e2ec] rounded-lg transition" title="Delete">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function viewSavedReport(reportId) {
+      const rep = savedReports.find(r => r.id === reportId);
+      if (rep) inspOpenModal(rep);
+    }
+
+    function exportAllDataJSON() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(savedReports, null, 2));
+      const a = document.createElement('a');
+      a.setAttribute("href", dataStr);
+      a.setAttribute("download", `vessel_inspections_${new Date().toISOString().split('T')[0]}.json`);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function inspOpenModal(report) {
+      const modal = document.getElementById('report-modal');
+      const content = document.getElementById('modal-content');
+      let yesCount = 0, noCount = 0;
+      if (report.deepCleaned === 'yes') yesCount++; else if (report.deepCleaned === 'no') noCount++;
+      const isLicenseExpired = isLicenseExpiredDate(report.licenseExp);
+      if (isLicenseExpired) noCount++; else if (report.licenseExp) yesCount++;
+      if (report.items) {
+        Object.values(report.items).forEach(it => { if (it.status === 'yes') yesCount++; if (it.status === 'no') noCount++; });
+      }
+
+      let itemsRowsHtml = `
+        <tr class="border-b border-[#d9e2ec] text-xs bg-[#f8fafc]">
+          <td class="py-2.5 px-3 font-semibold text-[#0b3c5d] print-text-dark">0. Boat License &amp; Registration</td>
+          <td class="py-2.5 px-3 text-[#616e7c] font-mono print-text-dark">Expiration Date: ${formatDateString(report.licenseExp)}</td>
+          <td class="py-2.5 px-3 font-bold">${isLicenseExpired ? '<span class="text-[#b42318]">❎ EXPIRED (ISSUE)</span>' : '<span class="text-[#1b7a43]">✅ VALID</span>'}</td>
+          <td class="py-2.5 px-3 text-[#616e7c] italic print-text-dark">${isLicenseExpired ? '🚨 License requires immediate renewal!' : 'License valid and up to date.'}</td>
+        </tr>
+      `;
+
+      CHECKLIST_ITEMS.forEach((item, index) => {
+        const itemState = (report.items && report.items[item.id]) ? report.items[item.id] : {};
+        const isYes = itemState.status === 'yes';
+        const isNo = itemState.status === 'no';
+        itemsRowsHtml += `
+          <tr class="border-b border-[#d9e2ec] text-xs">
+            <td class="py-2 px-3 font-semibold text-[#1f2933] print-text-dark">${index + 1}. ${item.name}</td>
+            <td class="py-2 px-3 text-[#616e7c] font-mono print-text-dark">${item.detail || '-'}</td>
+            <td class="py-2 px-3 font-bold">
+              ${isYes ? '<span class="text-[#1b7a43]">✅ YES</span>' : ''}
+              ${isNo ? '<span class="text-[#b42318]">❎ NO</span>' : ''}
+              ${!isYes && !isNo ? '<span class="text-[#b54708]">UNCHECKED</span>' : ''}
+            </td>
+            <td class="py-2 px-3 text-[#616e7c] italic print-text-dark">${itemState.remarks || '-'}</td>
+          </tr>
+        `;
+      });
+
+      const reportLicenseExp = formatDateString(report.licenseExp || VESSEL_INFO.licenseExp);
+      content.innerHTML = `
+        <div class="border-b border-[#d9e2ec] pb-4 flex justify-between items-start">
+          <div>
+            <h2 class="text-2xl font-black uppercase tracking-tight text-[#0b3c5d] print-text-dark">BOAT WEEKLY INSPECTION SHEET</h2>
+            <p class="text-xs font-bold text-[#1d5b82] mt-1 flex items-center gap-2 flex-wrap">
+              ${report.city ? `<span>City: <strong class="text-[#b54708] print-text-dark">${report.city}</strong></span> |` : ''}
+              <span>Boat Name: ${report.vessel}</span> |
+              <span>License Exp: ${reportLicenseExp}</span>
+              ${isLicenseExpired ? '<span class="px-2 py-0.5 rounded bg-[#fdecec] text-[#b42318] border border-[#fecdca] text-[10px] font-black">EXPIRED 🚨 (ISSUE)</span>' : '<span class="px-2 py-0.5 rounded bg-[#e6f4ea] text-[#1b7a43] border border-[#b7e1c4] text-[10px] font-black">VALID ✅</span>'}
+            </p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-[#616e7c] print-text-dark">Date &amp; Shift:</p>
+            <p class="text-sm font-black text-[#0b3c5d] print-text-dark">${report.date || ''} (${report.shift || ''})</p>
+          </div>
+        </div>
+
+        <div class="p-3 bg-[#e6f4ea] border border-[#b7e1c4] rounded-xl flex justify-between items-center text-xs text-[#1b7a43] print-card">
+          <span class="font-bold flex items-center gap-1.5"><i data-lucide="sparkles" class="w-4 h-4"></i> Boat Deep Cleaning Status:</span>
+          <span class="font-black px-2.5 py-0.5 rounded bg-white border border-[#b7e1c4]">COMPLETED &amp; VERIFIED (YES)</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#f8fafc] p-3 rounded-xl border border-[#d9e2ec] print-card">
+          <div><p class="text-[10px] text-[#616e7c] uppercase font-bold print-text-dark">Inspector</p><p class="text-xs font-bold text-[#0b3c5d] mt-0.5 print-text-dark">${report.inspector || 'Anonymous'}</p></div>
+          <div><p class="text-[10px] text-[#616e7c] uppercase font-bold print-text-dark">Total Checked YES</p><p class="text-xs font-extrabold text-[#1b7a43] mt-0.5">${yesCount} Passed</p></div>
+          <div><p class="text-[10px] text-[#616e7c] uppercase font-bold print-text-dark">Total Flagged Issues</p><p class="text-xs font-extrabold text-[#b42318] mt-0.5">${noCount} Flagged</p></div>
+          <div><p class="text-[10px] text-[#616e7c] uppercase font-bold print-text-dark">Reference Ref</p><p class="text-xs font-mono text-[#1f2933] mt-0.5 print-text-dark">${report.id}</p></div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold text-[#616e7c] uppercase tracking-wider mb-2 print-text-dark">Detailed Check Items</h4>
+          <div class="overflow-x-auto rounded-xl border border-[#d9e2ec] bg-white print-card">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-[#f0f4f8] border-b border-[#d9e2ec] text-[11px] text-[#0b3c5d] uppercase font-bold print-text-dark">
+                  <th class="py-2.5 px-3">Item Name</th>
+                  <th class="py-2.5 px-3">Baseline / Scope</th>
+                  <th class="py-2.5 px-3">Check Status</th>
+                  <th class="py-2.5 px-3">Remarks / Comments</th>
+                </tr>
+              </thead>
+              <tbody>${itemsRowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+
+        ${report.generalNotes ? `
+          <div class="bg-[#f8fafc] border border-[#d9e2ec] rounded-xl p-3 print-card">
+            <h4 class="text-xs font-bold text-[#616e7c] uppercase tracking-wider mb-1 print-text-dark">General Remarks / Maintenance Notes</h4>
+            <p class="text-xs text-[#1f2933] print-text-dark">${report.generalNotes}</p>
+          </div>
+        ` : ''}
+
+        <div class="pt-8 border-t border-[#d9e2ec] grid grid-cols-2 gap-8 text-xs text-[#616e7c] print-text-dark">
+          <div><p class="font-bold">Inspector Signature: _______________________</p></div>
+          <div><p class="font-bold">Supervisor Sign-off: _______________________</p></div>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function inspCloseModal() {
+      const modal = document.getElementById('report-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function showToast(message, iconName = 'info') {
+      const toast = document.getElementById('toast');
+      const msg = document.getElementById('toast-message');
+      const iconContainer = document.getElementById('toast-icon');
+      if (!toast || !msg || !iconContainer) return;
+
+      msg.innerText = message;
+      iconContainer.innerHTML = `<i data-lucide="${iconName}" class="w-5 h-5"></i>`;
+      if (window.lucide) lucide.createIcons();
+
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+
+    window.cloudSyncHooks = {
+      publishReport: async function() {},
+      deleteReport: async function() {},
+      refreshCloud: function(showNotification) {
+        const spinIcon = document.getElementById('sync-spin-icon');
+        if (spinIcon) spinIcon.classList.add('animate-spin');
+        setTimeout(() => {
+          if (spinIcon) spinIcon.classList.remove('animate-spin');
+          if (showNotification) showToast('Local fleet cache refreshed', 'cloud-check');
+        }, 400);
+      }
+    };
+
+    async function saveInspectionReport() {
+      if (VESSEL_INFO.deepCleaned !== 'yes') { showToast('Cannot save report: Deep cleaning must be set to YES', 'alert-triangle'); return; }
+      const citySelect = document.getElementById('city-select');
+      const city = citySelect ? citySelect.value : VESSEL_INFO.city;
+      const vesselSelect = document.getElementById('boat-select');
+      const vessel = vesselSelect ? vesselSelect.value : VESSEL_INFO.name;
+      const inspector = document.getElementById('inspector-name').value.trim();
+      const date = document.getElementById('inspection-date').value;
+      const shift = document.getElementById('inspection-shift').value;
+      const notes = document.getElementById('general-notes').value.trim();
+
+      if (!city) { showToast('Please select a City before saving', 'map-pin'); if (citySelect) citySelect.focus(); return; }
+      if (!vessel) { showToast('Please select a Boat Name before saving', 'anchor'); if (vesselSelect) vesselSelect.focus(); return; }
+      if (!inspector) { showToast('Please select an Inspector Name before saving', 'alert-circle'); document.getElementById('inspector-name').focus(); return; }
+
+      const unanswered = CHECKLIST_ITEMS.filter(item => {
+        const st = currentInspection[item.id]?.status;
+        return st !== 'yes' && st !== 'no';
+      });
+      if (unanswered.length > 0) {
+        showToast(`Please select YES or NO for all items (${unanswered.length} remaining)`, 'alert-triangle');
+        return;
+      }
+
+      const report = {
+        id: 'INS-' + Date.now(),
+        city, vessel,
+        licenseExp: VESSEL_INFO.licenseExp,
+        deepCleaned: VESSEL_INFO.deepCleaned,
+        inspector, date, shift,
+        generalNotes: notes,
+        createdAt: new Date().toISOString(),
+        items: JSON.parse(JSON.stringify(currentInspection))
+      };
+
+      savedReports.unshift(report);
+      try { localStorage.setItem('voodoo10_inspections', JSON.stringify(savedReports)); } catch (e) {}
+      updateHistoryBadge();
+      refreshHomeDashboard();
+
+      await window.cloudSyncHooks.publishReport(report);
+      inspOpenModal(report);
+    }
+
+    async function deleteReport(reportId) {
+      savedReports = savedReports.filter(r => r.id !== reportId);
+      try { localStorage.setItem('voodoo10_inspections', JSON.stringify(savedReports)); } catch (e) {}
+      await window.cloudSyncHooks.deleteReport(reportId);
+      renderHistoryList();
+      updateHistoryBadge();
+      refreshHomeDashboard();
+      showToast('Record deleted', 'trash-2');
+    }
+
+    function fetchCloudReports(showNotification = false) {
+      window.cloudSyncHooks.refreshCloud(showNotification);
+    }
+
+    function bootstrapInspectionApp() {
+      const dateInput = document.getElementById('inspection-date');
+      if (dateInput && !dateInput.value) dateInput.value = new Date().toISOString().split('T')[0];
+      const citySelect = document.getElementById('city-select');
+      const initialCity = (citySelect && citySelect.value) ? citySelect.value : 'ABU DHABI';
+      if (citySelect && !citySelect.value) citySelect.value = initialCity;
+      populateCityDropdowns(initialCity);
+      initInspectionState();
+      loadSavedReports();
+      setDeepCleaningStatus('no', false);
+      updateVesselIdentity();
+    }
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: MODULE 3 (SPARE PARTS INVENTORY)                          -->
+  <!-- ===================================================================== -->
+  <script>
+    const INV_STORAGE_KEY = "captains_club_inventory_v2";
+
+    const CITY_BOATS = {
+      "DUBAI": [
+        "Phenom 13", "Phenom 5", "Phenom 6", "Regal 14", "Four Winns", "Regal 15",
+        "Star Craft SCX", "Phenom 12", "Maxum", "Sea Ray 7", "Bayliner 1", "Regal 16",
+        "Silver Craft HT 8", "Bayliner Cabin", "Sea Ray 8", "Silver Craft HT 9",
+        "Sea Ray 5 (DH)", "Phenom 18", "Regal 17", "Regal 18", "Silver Craft 11",
+        "Regal 19", "Regal 21", "Beneteau 52", "MasterCraft Wakesurfing", "Regal 12",
+        "Regal 1", "Voodoo 1", "Dino 1", "Chaparral 2", "XR-7 (3)", "Voodoo 5",
+        "Regal 4", "Voodoo 6", "Rinker 2", "FS 275 Bowrider", "Sea Ray 2",
+        "Silver Craft 2", "Phenom 2", "Phenom 4", "Silver Craft 4", "COBALT",
+        "Fs Yacht 1", "Regal 10 Cabin", "Regal 13", "Regal 7", "Regal 8",
+        "Doral 3 Cabin", "Voodoo 7", "Chaparral 3", "Phenom 20 (CM)", "Asm 4",
+        "Sea Master 12", "Sea Master 5", "Voodoo 8", "Voodoo 2", "Phenom 21",
+        "Sea Master 4", "Sea Master 10", "Phenom 14", "Phenom 15", "Regal 5",
+        "Phenom 3", "Sea Master 3", "Phenom 10", "Dino 3", "Dino 4", "Sea Master 1",
+        "Silver Craft 6", "ASM 3 (JHM)", "Dino 6", "ASM 6", "Sea Master 15",
+        "Al Hayarri 34 2"
+      ],
+      "ABU DHABI": [
+        "Sea Master 13", "House Boat", "Al Hayarri 1", "Regal 20", "Silver Craft HT 10",
+        "ASM 10", "Phenom 17", "Voodoo 10", "Regal 2", "Phenom 11", "Sea Ray 6",
+        "Dino 9", "Voodoo 9", "Silver Craft 3", "Sea Master 6", "Dino 8", "XR-7 (1)",
+        "Dino 2", "Voodoo 4", "Gulf Craft 31", "Silver Craft 5", "ASM 1",
+        "Silver Craft 7", "Regal 11", "Sea Ray 3", "Sea Ray 4", "ASM 2",
+        "Four Winns Signature", "Tige", "Phenom 9", "Sea Master 8", "Phenom 1",
+        "Bayliner VR", "Dino 5", "Regal 9", "Regal 6", "Star Craft SC", "XR-7 (2)",
+        "Hipster", "H240", "Star Craft Coastal", "Fs 205", "Sea Master 2",
+        "Sea Master 14", "Phenom 19", "Sea Master 11"
+      ],
+      "MUSCAT": ["Din0 7", "Asm 7", "Silver Craft 36 CC", "Asm 8", "Phenom 16"],
+      "AL MANAMA": ["Al Dhaen 310 CC", "Phenom 23 (BH)"],
+      "DOHA": ["Sea Master 7", "Phenom 8", "Phenom 22", "Sea Master 16"],
+      "JEDDAH": ["Silver Craft HT 15", "Asm 13"],
+      "KUWAIT CITY": ["Sea Master 9 (RAM)", "ASM 11", "Silver Craft HT 12", "ASM 12", "Silver Craft HT 14", "M Craft 32"],
+      "RAS AL KHAIMAH": ["Phenom 7", "Asm 5"]
+    };
+
+    const DEFAULT_TRANSACTIONS = [
+      { id: 1, timestamp: new Date().toLocaleString(), partName: "Bilge Pump 12V", type: "RECEIVED", qty: 10, city: "", boat: "", remarks: "Initial stock log" },
+      { id: 2, timestamp: new Date().toLocaleString(), partName: "Bilge Pump 12V", type: "USED", qty: 3, city: "ABU DHABI", boat: "Voodoo 10", remarks: "Replaced faulty pump" },
+      { id: 3, timestamp: new Date().toLocaleString(), partName: "LED Anchor Light", type: "RECEIVED", qty: 25, city: "", boat: "", remarks: "Initial stock log" },
+      { id: 4, timestamp: new Date().toLocaleString(), partName: "LED Anchor Light", type: "USED", qty: 8, city: "DUBAI", boat: "Phenom 13", remarks: "Routine replacement" },
+      { id: 5, timestamp: new Date().toLocaleString(), partName: 'Stainless Steel Hose Clamp 1.5"', type: "RECEIVED", qty: 15, city: "", boat: "", remarks: "Initial stock log" },
+      { id: 6, timestamp: new Date().toLocaleString(), partName: 'Stainless Steel Hose Clamp 1.5"', type: "USED", qty: 5, city: "ABU DHABI", boat: "Sea Master 13", remarks: "Cooling hose repair" },
+      { id: 7, timestamp: new Date().toLocaleString(), partName: "Marine Battery 100Ah", type: "RECEIVED", qty: 6, city: "", boat: "", remarks: "Initial stock log" },
+      { id: 8, timestamp: new Date().toLocaleString(), partName: "Marine Battery 100Ah", type: "USED", qty: 2, city: "ABU DHABI", boat: "Regal 20", remarks: "Battery replacement" }
+    ];
+
+    let invPendingConfirmAction = null;
+
+    function invOpenModal(title, message, onConfirm) {
+      document.getElementById("invModalTitle").textContent = title;
+      document.getElementById("invModalMessage").textContent = message;
+      invPendingConfirmAction = onConfirm;
+      document.getElementById("invConfirmModal").classList.add("open");
+    }
+
+    function invCloseModal() {
+      document.getElementById("invConfirmModal").classList.remove("open");
+      invPendingConfirmAction = null;
+    }
+
+    document.getElementById("invModalConfirmBtn").addEventListener("click", () => {
+      if (typeof invPendingConfirmAction === "function") invPendingConfirmAction();
+      invCloseModal();
+    });
+
+    function invLoadTransactions() {
+      try {
+        const raw = localStorage.getItem(INV_STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(INV_STORAGE_KEY, JSON.stringify(DEFAULT_TRANSACTIONS));
+          return [...DEFAULT_TRANSACTIONS];
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return [...DEFAULT_TRANSACTIONS];
+      }
+    }
+
+    function invSaveTransactions(list) {
+      try { localStorage.setItem(INV_STORAGE_KEY, JSON.stringify(list)); } catch (e) { console.error(e); }
+    }
+
+    function invGetSummary(transactions) {
+      const map = {};
+      for (const tx of transactions) {
+        if (!map[tx.partName]) {
+          map[tx.partName] = { partName: tx.partName, received: 0, used: 0, boats: new Set(), cities: new Set() };
+        }
+        if (tx.type === "RECEIVED") {
+          map[tx.partName].received += Number(tx.qty);
+        } else {
+          map[tx.partName].used += Number(tx.qty);
+          const boatLabel = tx.boat && tx.boat.trim() ? tx.boat.trim() : "";
+          const cityLabel = tx.city && tx.city.trim() ? tx.city.trim() : "";
+          if (boatLabel && cityLabel) {
+            map[tx.partName].boats.add(`${boatLabel} (${cityLabel})`);
+            map[tx.partName].cities.add(cityLabel);
+          } else if (boatLabel) {
+            map[tx.partName].boats.add(boatLabel);
+          }
+        }
+      }
+      return Object.values(map)
+        .map(item => ({
+          partName: item.partName,
+          received: item.received,
+          used: item.used,
+          remaining: item.received - item.used,
+          boats: Array.from(item.boats).join(", "),
+          cities: Array.from(item.cities).join(", ")
+        }))
+        .sort((a, b) => a.partName.localeCompare(b.partName));
+    }
+
+    function invPopulateCityDropdown() {
+      const cities = Object.keys(CITY_BOATS);
+      const cityOptionsHtml = `<option value="">-- Select City --</option>` +
+        cities.map(c => `<option value="${invEscapeHtml(c)}">${invEscapeHtml(c)}</option>`).join("");
+
+      const citySelect = document.getElementById("useCity");
+      const currentVal = citySelect.value;
+      citySelect.innerHTML = cityOptionsHtml;
+      if (currentVal && CITY_BOATS[currentVal]) citySelect.value = currentVal;
+      invUpdateBoatOptions();
+
+      const recCitySelect = document.getElementById("recCity");
+      const currentRecVal = recCitySelect.value;
+      recCitySelect.innerHTML = cityOptionsHtml;
+      if (currentRecVal && CITY_BOATS[currentRecVal]) recCitySelect.value = currentRecVal;
+    }
+
+    function invUpdateBoatOptions() {
+      const city = document.getElementById("useCity").value;
+      const boatSelect = document.getElementById("useBoat");
+      const boats = CITY_BOATS[city] || [];
+      if (!city) {
+        boatSelect.innerHTML = `<option value="">-- Select City First --</option>`;
+        return;
+      }
+      boatSelect.innerHTML = `<option value="">-- Select Boat --</option>` +
+        boats.map(b => `<option value="${invEscapeHtml(b)}">${invEscapeHtml(b)}</option>`).join("");
+    }
+
+    function invPopulateHistoryFilters(summary) {
+      const citySelect = document.getElementById("histCity");
+      const prevCity = citySelect.value;
+      const cities = Object.keys(CITY_BOATS);
+      citySelect.innerHTML = `<option value="">All Cities</option>` +
+        cities.map(c => `<option value="${invEscapeHtml(c)}">${invEscapeHtml(c)}</option>`).join("");
+      if (prevCity && CITY_BOATS[prevCity]) citySelect.value = prevCity;
+
+      invUpdateHistoryBoatOptions();
+
+      const partSelect = document.getElementById("histPart");
+      const prevPart = partSelect.value;
+      partSelect.innerHTML = `<option value="">All Parts</option>` +
+        summary.map(s => `<option value="${invEscapeHtml(s.partName)}">${invEscapeHtml(s.partName)}</option>`).join("");
+      if (prevPart && summary.some(s => s.partName === prevPart)) partSelect.value = prevPart;
+    }
+
+    function invUpdateHistoryBoatOptions() {
+      const city = document.getElementById("histCity").value;
+      const boatSelect = document.getElementById("histBoat");
+      const prevBoat = boatSelect.value;
+      const boats = city
+        ? (CITY_BOATS[city] || [])
+        : Array.from(new Set(Object.values(CITY_BOATS).flat())).sort((a, b) => a.localeCompare(b));
+
+      boatSelect.innerHTML = `<option value="">All Boats</option>` +
+        boats.map(b => `<option value="${invEscapeHtml(b)}">${invEscapeHtml(b)}</option>`).join("");
+      if (prevBoat && boats.includes(prevBoat)) boatSelect.value = prevBoat;
+    }
+
+    function invClearHistoryFilters() {
+      document.getElementById("histDate").value = "";
+      document.getElementById("histCity").value = "";
+      invUpdateHistoryBoatOptions();
+      document.getElementById("histBoat").value = "";
+      document.getElementById("histType").value = "";
+      document.getElementById("histPart").value = "";
+      invRenderHistory();
+    }
+
+    function invToggleHistoryFilters() {
+      const panel = document.getElementById("historyFilterPanel");
+      const btn = document.getElementById("filterToggleBtn");
+      const isOpen = panel.classList.toggle("open");
+      btn.textContent = isOpen ? "Filters ▴" : "Filters ▾";
+    }
+
+    function invMatchesDateFilter(tx, dateFilter) {
+      if (!dateFilter) return true;
+      const parsed = new Date(tx.timestamp);
+      if (isNaN(parsed.getTime())) return false;
+      const yyyy = parsed.getFullYear();
+      const mm = String(parsed.getMonth() + 1).padStart(2, "0");
+      const dd = String(parsed.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}` === dateFilter;
+    }
+
+    function invRenderHistory() {
+      const transactions = invLoadTransactions();
+      const dateVal = document.getElementById("histDate").value;
+      const cityVal = document.getElementById("histCity").value;
+      const boatVal = document.getElementById("histBoat").value;
+      const typeVal = document.getElementById("histType").value;
+      const partVal = document.getElementById("histPart").value;
+
+      const filtered = [...transactions].reverse().filter(tx => {
+        if (!invMatchesDateFilter(tx, dateVal)) return false;
+        if (cityVal && tx.city !== cityVal) return false;
+        if (boatVal && tx.boat !== boatVal) return false;
+        if (typeVal && tx.type !== typeVal) return false;
+        if (partVal && tx.partName !== partVal) return false;
+        return true;
+      });
+
+      document.getElementById("historyBody").innerHTML = filtered.length
+        ? filtered.map(tx => `
+            <tr>
+              <td>${invEscapeHtml(tx.timestamp)}</td>
+              <td>${invEscapeHtml(tx.partName)}</td>
+              <td><span class="badge ${tx.type === "RECEIVED" ? "badge-in" : "badge-out"}">${tx.type}</span></td>
+              <td>${tx.qty}</td>
+              <td>${invEscapeHtml(tx.city || "—")}</td>
+              <td>${invEscapeHtml(tx.boat || "—")}</td>
+              <td>${invEscapeHtml(tx.remarks || "—")}</td>
+              <td><button class="inv-btn inv-btn-danger" style="padding:4px 8px;font-size:0.8rem;" onclick="invPromptDeleteTransaction(${tx.id})">Delete</button></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="8" style="text-align:center;color:var(--muted);">No transactions match the selected filters.</td></tr>`;
+    }
+
+    function invSwitchTab(name, btn) {
+      document.querySelectorAll(".inv-tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".inv-tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("inv-tab-" + name).classList.add("active");
+      if (btn) btn.classList.add("active");
+    }
+
+    function invTogglePartMode() {
+      const mode = document.querySelector('input[name="partMode"]:checked').value;
+      document.getElementById("existingPartWrap").style.display = mode === "existing" ? "block" : "none";
+      document.getElementById("newPartWrap").style.display = mode === "new" ? "block" : "none";
+    }
+
+    function invShowMessage(id, text, type) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = "inv-msg " + type;
+      setTimeout(() => { el.className = "inv-msg"; el.textContent = ""; }, 4000);
+    }
+
+    function invEscapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function invUpdateAvailableHint() {
+      const partName = document.getElementById("usePart").value;
+      const summary = invGetSummary(invLoadTransactions());
+      const found = summary.find(s => s.partName === partName);
+      const rem = found ? found.remaining : 0;
+      document.getElementById("availableHint").textContent = `Available in stock: ${rem}`;
+      document.getElementById("useQty").max = Math.max(1, rem);
+    }
+
+    function invHandleReceive(e) {
+      e.preventDefault();
+      const mode = document.querySelector('input[name="partMode"]:checked').value;
+      const partName = (mode === "existing"
+        ? document.getElementById("recExistingPart").value
+        : document.getElementById("recNewPart").value
+      ).trim();
+      const qty = parseInt(document.getElementById("recQty").value, 10);
+      const city = document.getElementById("recCity").value.trim();
+      const remarks = document.getElementById("recRemarks").value.trim();
+
+      if (!partName) return invShowMessage("receiveMsg", "Please enter a valid part name.", "error");
+      if (!qty || qty < 1) return invShowMessage("receiveMsg", "Quantity must be at least 1.", "error");
+      if (!city) return invShowMessage("receiveMsg", "Please select a city.", "error");
+
+      const list = invLoadTransactions();
+      list.push({ id: Date.now(), timestamp: new Date().toLocaleString(), partName, type: "RECEIVED", qty, city, boat: "", remarks });
+      invSaveTransactions(list);
+      e.target.reset();
+      invTogglePartMode();
+      invPopulateCityDropdown();
+      invRenderAll();
+      refreshHomeDashboard();
+      invShowMessage("receiveMsg", `Added ${qty} unit(s) to "${partName}" in ${city}.`, "success");
+    }
+
+    function invHandleUse(e) {
+      e.preventDefault();
+      const partName = document.getElementById("usePart").value;
+      const qty = parseInt(document.getElementById("useQty").value, 10);
+      const city = document.getElementById("useCity").value.trim();
+      const boat = document.getElementById("useBoat").value.trim();
+      const remarks = document.getElementById("useRemarks").value.trim();
+
+      const list = invLoadTransactions();
+      const summary = invGetSummary(list);
+      const found = summary.find(s => s.partName === partName);
+      const available = found ? found.remaining : 0;
+
+      if (!city) return invShowMessage("useMsg", "Please select a city.", "error");
+      if (!boat) return invShowMessage("useMsg", "Please select a boat name.", "error");
+      if (qty > available) return invShowMessage("useMsg", `Not enough stock. Only ${available} remaining.`, "error");
+
+      list.push({ id: Date.now(), timestamp: new Date().toLocaleString(), partName, type: "USED", qty, city, boat, remarks });
+      invSaveTransactions(list);
+      e.target.reset();
+      invPopulateCityDropdown();
+      invRenderAll();
+      refreshHomeDashboard();
+      invShowMessage("useMsg", `Logged ${qty} unit(s) of "${partName}" on ${boat} (${city}).`, "success");
+    }
+
+    function invPromptDeleteTransaction(id) {
+      invOpenModal(
+        "Delete Transaction",
+        "Are you sure you want to delete this transaction entry from the audit log?",
+        () => {
+          const list = invLoadTransactions().filter(tx => tx.id !== id);
+          invSaveTransactions(list);
+          invRenderAll();
+          refreshHomeDashboard();
+        }
+      );
+    }
+
+    function invPromptResetData() {
+      invOpenModal(
+        "Reset Demo Data",
+        "Reset all inventory data back to the initial sample log for The Captains Club?",
+        () => {
+          invSaveTransactions([...DEFAULT_TRANSACTIONS]);
+          invRenderAll();
+          refreshHomeDashboard();
+        }
+      );
+    }
+
+    function invExportCSV() {
+      const summary = invGetSummary(invLoadTransactions());
+      const rows = [["Part Name", "Received Qty", "Used Qty", "Remaining in Stock", "Used In (Boats & City)"]];
+      for (const s of summary) {
+        rows.push([
+          `"${s.partName.replace(/"/g, '""')}"`,
+          s.received, s.used, s.remaining,
+          `"${s.boats.replace(/"/g, '""')}"`
+        ]);
+      }
+      const csv = rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "The_Captains_Club_Spare_Parts_Log.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function invRenderAll() {
+      const transactions = invLoadTransactions();
+      const summary = invGetSummary(transactions);
+
+      document.getElementById("kpi-unique").textContent = summary.length;
+      document.getElementById("kpi-total").textContent = summary.reduce((acc, s) => acc + s.remaining, 0);
+      document.getElementById("kpi-low").textContent = summary.filter(s => s.remaining <= 3).length;
+
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = query
+        ? summary.filter(s =>
+            s.partName.toLowerCase().includes(query) ||
+            s.boats.toLowerCase().includes(query) ||
+            s.cities.toLowerCase().includes(query)
+          )
+        : summary;
+
+      document.getElementById("summaryBody").innerHTML = filtered.length
+        ? filtered.map(s => `
+            <tr>
+              <td><strong>${invEscapeHtml(s.partName)}</strong></td>
+              <td>${s.received}</td>
+              <td>${s.used}</td>
+              <td><span class="badge ${s.remaining <= 3 ? "badge-low" : "badge-ok"}">${s.remaining}</span></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">No matching parts found.</td></tr>`;
+
+      const options = summary.map(s => `<option value="${invEscapeHtml(s.partName)}">${invEscapeHtml(s.partName)}</option>`).join("");
+      const prevRec = document.getElementById("recExistingPart").value;
+      const prevUse = document.getElementById("usePart").value;
+      document.getElementById("recExistingPart").innerHTML = options;
+      document.getElementById("usePart").innerHTML = options;
+      if (prevRec && summary.some(s => s.partName === prevRec)) document.getElementById("recExistingPart").value = prevRec;
+      if (prevUse && summary.some(s => s.partName === prevUse)) document.getElementById("usePart").value = prevUse;
+      invUpdateAvailableHint();
+
+      invPopulateHistoryFilters(summary);
+      invRenderHistory();
+    }
+
+    // Bootstrap All Modules
+    function bootstrapAll() {
+      bootstrapInspectionApp();
+      invPopulateCityDropdown();
+      invRenderAll();
+      refreshHomeDashboard();
+      if (window.lucide) { try { lucide.createIcons(); } catch (e) {} }
+    }
+
+    bootstrapAll();
+    document.addEventListener("DOMContentLoaded", bootstrapAll);
+  </script>
+
+  <!-- Safe Asynchronous Firebase Cloud Sync Module -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'auh-fleet-data';
+    let db = null, auth = null, currentUser = null;
+
+    function subscribeRealtime() {
+      if (!db || !currentUser) return;
+      const inspectionsCol = collection(db, 'artifacts', appId, 'public', 'data', 'inspections');
+      onSnapshot(inspectionsCol, (snapshot) => {
+        const fetchedReports = [];
+        snapshot.forEach(docSnap => fetchedReports.push(docSnap.data()));
+        fetchedReports.sort((a, b) => new Date(b.createdAt || b.date) - new Date(a.createdAt || a.date));
+        savedReports = fetchedReports;
+        try { localStorage.setItem('voodoo10_inspections', JSON.stringify(savedReports)); } catch (e) {}
+        updateHistoryBadge();
+        refreshHomeDashboard();
+        const historyTab = document.getElementById('tab-history');
+        if (historyTab && !historyTab.classList.contains('hidden')) renderHistoryList();
+      }, (err) => console.warn("Firestore snapshot warning:", err));
+    }
+
+    async function initFirebaseSafely() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (currentUser && db) {
+          subscribeRealtime();
+          window.cloudSyncHooks.publishReport = async function(report) {
+            try {
+              const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'inspections', report.id);
+              await setDoc(docRef, report);
+              showToast('Published live to cloud for colleagues!', 'cloud-upload');
+            } catch (err) {
+              console.warn("Cloud publish fallback:", err);
+              showToast('Saved locally (Cloud sync unavailable)', 'alert-circle');
+            }
+          };
+          window.cloudSyncHooks.deleteReport = async function(reportId) {
+            try {
+              const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'inspections', reportId);
+              await deleteDoc(docRef);
+            } catch (err) { console.warn("Cloud delete warning:", err); }
+          };
+          window.cloudSyncHooks.refreshCloud = function(showNotification) {
+            const spinIcon = document.getElementById('sync-spin-icon');
+            if (spinIcon) spinIcon.classList.add('animate-spin');
+            subscribeRealtime();
+            setTimeout(() => {
+              if (spinIcon) spinIcon.classList.remove('animate-spin');
+              if (showNotification) showToast('Fleet cloud logs synced!', 'cloud-check');
+            }, 500);
+          };
+        }
+      } catch (err) {
+        console.warn("Firebase optional cloud sync skipped:", err);
+      }
+    }
+
+    initFirebaseSafely();
+  </script>
+</body>
+</html>
