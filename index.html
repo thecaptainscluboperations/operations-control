@@ -321,6 +321,10 @@
           <i data-lucide="package" class="w-4 h-4"></i>
           <span>Spare Parts Inventory</span>
         </button>
+        <button onclick="switchModule('registrations')" id="nav-mod-registrations" class="nav-pill">
+          <i data-lucide="file-badge" class="w-4 h-4"></i>
+          <span>Boats Licenses</span>
+        </button>
       </nav>
     </div>
   </header>
@@ -356,7 +360,7 @@
     </section>
 
     <!-- Two Large Module Launch Cards -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
       <!-- Inspections Card -->
       <div class="bg-white border border-[#d9e2ec] rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-[#328cc1] transition flex flex-col justify-between">
         <div>
@@ -366,15 +370,15 @@
             </div>
             <span id="home-card-insp-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-[#f0f4f8] text-[#0b3c5d] border border-[#d9e2ec]">0 Saved Logs</span>
           </div>
-          <h3 class="text-xl font-extrabold text-[#0b3c5d]">Weekly Inspections &amp; Deep Cleaning</h3>
+          <h3 class="text-xl font-extrabold text-[#0b3c5d]">Boats Licenses</h3>
           <p class="text-sm text-[#616e7c] mt-2 leading-relaxed">
-            Conduct mandatory deep cleaning verification, 23-point safety &amp; readiness checklists, license expiry tracking, and generate printable PDF audit sheets.
+            Upload and store navigation license copies (PDF/images), track expiry dates, download documents anytime, and get flagged 7 days before expiration.
           </p>
         </div>
         <div class="mt-6 pt-4 border-t border-[#d9e2ec] flex items-center justify-between">
-          <span class="text-xs font-semibold text-[#616e7c]">6 Audit Categories &bull; Live Sync</span>
-          <button onclick="switchModule('inspections')" class="px-4 py-2.5 rounded-xl bg-[#0b3c5d] hover:bg-[#1d5b82] text-white text-sm font-bold transition inline-flex items-center gap-2 shadow-sm">
-            <span>Open Inspections</span>
+          <span id="home-card-reg-warn" class="text-xs font-semibold text-[#b54708]">0 Expiring Soon</span>
+          <button onclick="switchModule('registrations')" class="px-4 py-2.5 rounded-xl bg-[#0b3c5d] hover:bg-[#1d5b82] text-white text-sm font-bold transition inline-flex items-center gap-2 shadow-sm">
+            <span>Open Boats Licenses</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
         </div>
@@ -402,32 +406,28 @@
           </button>
         </div>
       </div>
-    </section>
 
-    <!-- Recent Activity Snapshots -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Latest Spare Parts Transactions -->
-      <div class="bg-white border border-[#d9e2ec] rounded-2xl p-5 shadow-sm">
-        <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#d9e2ec]">
-          <h4 class="text-sm font-extrabold text-[#0b3c5d] flex items-center gap-2">
-            <i data-lucide="arrow-left-right" class="w-4 h-4 text-[#328cc1]"></i>
-            Recent Spare Parts Transactions
-          </h4>
-          <button onclick="switchModule('inventory'); invSwitchTab('history', document.getElementById('inv-btn-history'));" class="text-xs font-bold text-[#328cc1] hover:underline">View All</button>
+      <!-- Boat Registrations Card -->
+      <div class="bg-white border border-[#d9e2ec] rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-[#328cc1] transition flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="p-3 rounded-xl bg-[#fef3c7] text-[#b54708]">
+              <i data-lucide="file-badge" class="w-6 h-6"></i>
+            </div>
+            <span id="home-card-reg-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-[#f0f4f8] text-[#0b3c5d] border border-[#d9e2ec]">0 Records</span>
+          </div>
+          <h3 class="text-xl font-extrabold text-[#0b3c5d]">Boat Registrations</h3>
+          <p class="text-sm text-[#616e7c] mt-2 leading-relaxed">
+            Upload and store navigation license copies (PDF/images), track expiry dates, download documents anytime, and get flagged 7 days before expiration.
+          </p>
         </div>
-        <div id="home-recent-inventory" class="space-y-3"></div>
-      </div>
-
-      <!-- Latest Inspection Reports -->
-      <div class="bg-white border border-[#d9e2ec] rounded-2xl p-5 shadow-sm">
-        <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#d9e2ec]">
-          <h4 class="text-sm font-extrabold text-[#0b3c5d] flex items-center gap-2">
-            <i data-lucide="file-check-2" class="w-4 h-4 text-[#328cc1]"></i>
-            Recent Inspection Logs
-          </h4>
-          <button onclick="switchModule('inspections'); inspSwitchTab('history');" class="text-xs font-bold text-[#328cc1] hover:underline">View All</button>
+        <div class="mt-6 pt-4 border-t border-[#d9e2ec] flex items-center justify-between">
+          <span id="home-card-reg-warn" class="text-xs font-semibold text-[#b54708]">0 Expiring Soon</span>
+          <button onclick="switchModule('registrations')" class="px-4 py-2.5 rounded-xl bg-[#0b3c5d] hover:bg-[#1d5b82] text-white text-sm font-bold transition inline-flex items-center gap-2 shadow-sm">
+            <span>Open Registrations</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
         </div>
-        <div id="home-recent-inspections" class="space-y-3"></div>
       </div>
     </section>
   </div>
@@ -941,6 +941,150 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- MODULE 4: BOAT LICENSE                                          -->
+  <!-- ===================================================================== -->
+  <div id="app-view-registrations" class="hidden flex-grow">
+    <div class="inv-container">
+      <!-- Module Header Banner -->
+      <div class="bg-white border border-[#d9e2ec] rounded-2xl p-5 shadow-sm mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="p-2.5 bg-[#0b3c5d] rounded-xl shadow-sm shrink-0">
+            <i data-lucide="file-badge" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black tracking-tight text-[#0b3c5d] leading-none">
+              Boats Licenses
+            </h2>
+            <p class="text-xs sm:text-sm text-[#616e7c] mt-1 font-medium">
+              All Boats License Archive &bull; Upload, Download &amp; Expiry Alert
+            </p>
+          </div>
+        </div>
+        <div class="hidden items-center gap-2 flex-wrap">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#fef3c7] border border-[#fde68a] text-[#b54708] text-xs font-bold">
+            <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
+            Auto-flag: &le; 7 Days to Expiry
+          </span>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="inv-kpis">
+        <div class="inv-kpi">
+          <div class="label">Total Registered Boats</div>
+          <div class="value" id="reg-kpi-total">0</div>
+        </div>
+        <div class="inv-kpi">
+          <div class="label">Valid Licenses</div>
+          <div class="value" id="reg-kpi-valid" style="color: var(--success);">0</div>
+        </div>
+        <div class="inv-kpi">
+          <div class="label">Expiring Soon (&le; 7 Days)</div>
+          <div class="value" id="reg-kpi-soon" style="color: var(--warn);">0</div>
+        </div>
+        <div class="inv-kpi">
+          <div class="label">Expired Licenses</div>
+          <div class="value low" id="reg-kpi-expired">0</div>
+        </div>
+      </div>
+
+      <!-- Alert Banner for Expiring Soon / Expired -->
+      <div id="reg-alert-banner" class="hidden mb-5 rounded-xl p-4 border bg-[#fffbeb] border-[#fcd34d] flex items-start gap-3">
+        <i data-lucide="alert-triangle" class="w-5 h-5 text-[#b54708] shrink-0 mt-0.5"></i>
+        <div class="text-xs sm:text-sm text-[#92400e]">
+          <strong class="font-extrabold">Action Required:</strong>
+          <span id="reg-alert-text"></span>
+        </div>
+      </div>
+
+      <!-- Upload & Save License Form -->
+      <div class="inv-card">
+        <h3 style="margin-top:0; margin-bottom:14px; color:var(--primary); font-weight:700;" class="flex items-center gap-2">
+          <i data-lucide="upload-cloud" class="w-5 h-5 text-[#328cc1]"></i>
+          Add or Update Boat License
+        </h3>
+        <form id="reg-form" onsubmit="regHandleSave(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="regCity">City *</label>
+              <select id="regCity" class="inv-select" onchange="regUpdateBoatOptions()" required></select>
+            </div>
+            <div class="form-group">
+              <label for="regBoat">Boat Name *</label>
+              <select id="regBoat" class="inv-select" required></select>
+            </div>
+            <div class="form-group">
+              <label for="regOfficialNo">Official / License No. (Optional)</label>
+              <input type="text" id="regOfficialNo" class="inv-input" placeholder="e.g., 000907-5" />
+            </div>
+            <div class="form-group">
+              <label for="regExpiryDate">License Expiry Date *</label>
+              <input type="date" id="regExpiryDate" class="inv-input" required />
+            </div>
+          </div>
+
+          <div class="form-grid" style="margin-top:14px;">
+            <div class="form-group">
+              <label for="regFile">Upload License Copy (PDF, JPG, PNG)</label>
+              <input type="file" id="regFile" class="inv-input" accept=".pdf,image/*" style="padding:8px 10px;" />
+              <small style="color:var(--muted); display:block; margin-top:4px;">Files are stored safely in your browser so you can download them anytime.</small>
+            </div>
+            <div class="form-group">
+              <label for="regNotes">Remarks / Port of Registry (Optional)</label>
+              <input type="text" id="regNotes" class="inv-input" placeholder="e.g., Port of Abu Dhabi - Service Boat" />
+            </div>
+          </div>
+
+          <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <button type="submit" class="inv-btn inv-btn-primary inline-flex items-center gap-2">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              Save License
+            </button>
+            <button type="button" class="inv-btn inv-btn-secondary" onclick="regResetForm()">Clear Form</button>
+          </div>
+          <div id="regMsg" class="inv-msg"></div>
+        </form>
+      </div>
+
+      <!-- Registrations Table -->
+      <div class="inv-card">
+        <div class="inv-toolbar">
+          <h3 style="margin:0; color:var(--primary); font-weight:700;">Saved Boats Licenses</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input type="text" id="regSearch" class="inv-input" style="max-width:220px;" placeholder="Search boat or number..." oninput="regRenderTable()" />
+            <select id="regFilterCity" class="inv-select" style="width:auto; min-width:150px;" onchange="regRenderTable()">
+              <option value="">All Cities</option>
+            </select>
+            <select id="regFilterStatus" class="inv-select" style="width:auto; min-width:165px;" onchange="regRenderTable()">
+              <option value="">All Statuses</option>
+              <option value="soon">Expiring Soon (&le; 7d)</option>
+              <option value="expired">Expired</option>
+              <option value="valid">Valid (&gt; 7d)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="inv-table-wrap">
+          <table class="inv-table">
+            <thead>
+              <tr>
+                <th>City</th>
+                <th>Boat Name</th>
+                <th>Official No.</th>
+                <th>Expiry Date</th>
+                <th>Status</th>
+                <th>Document Copy</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="regTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- MODALS & TOASTS                                                       -->
   <!-- ===================================================================== -->
 
@@ -989,12 +1133,14 @@
       const views = {
         home: document.getElementById('app-view-home'),
         inspections: document.getElementById('app-view-inspections'),
-        inventory: document.getElementById('app-view-inventory')
+        inventory: document.getElementById('app-view-inventory'),
+        registrations: document.getElementById('app-view-registrations')
       };
       const navs = {
         home: document.getElementById('nav-mod-home'),
         inspections: document.getElementById('nav-mod-inspections'),
-        inventory: document.getElementById('nav-mod-inventory')
+        inventory: document.getElementById('nav-mod-inventory'),
+        registrations: document.getElementById('nav-mod-registrations')
       };
 
       Object.keys(views).forEach(key => {
@@ -1010,6 +1156,8 @@
 
       if (moduleName === 'home') {
         refreshHomeDashboard();
+      } else if (moduleName === 'registrations' && typeof regRenderTable === 'function') {
+        regRenderTable();
       }
       if (window.lucide) lucide.createIcons();
     }
@@ -1041,6 +1189,17 @@
       // Inspection Metrics
       const reports = Array.isArray(savedReports) ? savedReports : [];
       setTxt('home-card-insp-badge', `${reports.length} Saved Log${reports.length === 1 ? '' : 's'}`);
+
+      // Registration Metrics
+      if (typeof regGetAllRecords === 'function' && typeof regGetStatusInfo === 'function') {
+        const regList = regGetAllRecords();
+        const soonOrExp = regList.filter(r => {
+          const st = regGetStatusInfo(r.expiryDate).code;
+          return st === 'soon' || st === 'expired';
+        }).length;
+        setTxt('home-card-reg-badge', `${regList.length} Record${regList.length === 1 ? '' : 's'}`);
+        setTxt('home-card-reg-warn', `${soonOrExp} Expiring / Expired`);
+      }
 
       // 8 City KPI Cards (Boats Available per City)
       const cityKpisEl = document.getElementById('home-city-kpis');
@@ -2257,11 +2416,360 @@
       invRenderHistory();
     }
 
+    // =====================================================================
+    // MODULE 4: BOAT REGISTRATIONS (IndexedDB file storage + localStorage)
+    // =====================================================================
+    const REG_STORAGE_KEY = "captains_club_registrations_v1";
+    const REG_IDB_NAME = "CaptainsClubRegistrationsDB";
+    const REG_IDB_STORE = "files";
+
+    const DEFAULT_REGISTRATIONS = [
+      {
+        id: "REG-DEMO-SC5",
+        city: "ABU DHABI",
+        boat: "Silver Craft 5",
+        officialNo: "000907-5",
+        expiryDate: "2027-12-12",
+        notes: "Port of Registry: Abu Dhabi (Sample from Navigation License)",
+        fileName: "",
+        fileType: "",
+        hasFile: false,
+        updatedAt: new Date().toISOString()
+      }
+    ];
+
+    function regOpenIDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("IndexedDB not supported"));
+        const req = indexedDB.open(REG_IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(REG_IDB_STORE)) {
+            db.createObjectStore(REG_IDB_STORE, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function regSaveFileToIDB(id, file) {
+      const db = await regOpenIDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(REG_IDB_STORE, "readwrite");
+        tx.objectStore(REG_IDB_STORE).put({ id, blob: file, name: file.name, type: file.type });
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function regGetFileFromIDB(id) {
+      const db = await regOpenIDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(REG_IDB_STORE, "readonly");
+        const req = tx.objectStore(REG_IDB_STORE).get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function regDeleteFileFromIDB(id) {
+      try {
+        const db = await regOpenIDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(REG_IDB_STORE, "readwrite");
+          tx.objectStore(REG_IDB_STORE).delete(id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function regGetAllRecords() {
+      try {
+        const raw = localStorage.getItem(REG_STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(REG_STORAGE_KEY, JSON.stringify(DEFAULT_REGISTRATIONS));
+          return [...DEFAULT_REGISTRATIONS];
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return [...DEFAULT_REGISTRATIONS];
+      }
+    }
+
+    function regSaveAllRecords(list) {
+      try {
+        localStorage.setItem(REG_STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        console.error("Failed to save registrations:", e);
+      }
+    }
+
+    function regGetStatusInfo(expiryDateStr) {
+      if (!expiryDateStr) {
+        return { code: "valid", label: "No Date", badgeClass: "badge-in", daysLeft: null };
+      }
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const exp = new Date(expiryDateStr + "T00:00:00");
+      const diffMs = exp.getTime() - today.getTime();
+      const daysLeft = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+
+      if (daysLeft < 0) {
+        return {
+          code: "expired",
+          label: `EXPIRED (${Math.abs(daysLeft)}d ago)`,
+          badgeClass: "badge-low",
+          daysLeft
+        };
+      }
+      if (daysLeft <= 7) {
+        return {
+          code: "soon",
+          label: daysLeft === 0 ? "EXPIRES TODAY" : `EXPIRING IN ${daysLeft}d`,
+          badgeClass: "badge-out",
+          daysLeft
+        };
+      }
+      return {
+        code: "valid",
+        label: `VALID (${daysLeft}d left)`,
+        badgeClass: "badge-ok",
+        daysLeft
+      };
+    }
+
+    function regPopulateCityDropdowns() {
+      const cities = Object.keys(CITY_BOATS);
+      const optionsHtml = `<option value="">-- Select City --</option>` +
+        cities.map(c => `<option value="${invEscapeHtml(c)}">${invEscapeHtml(c)}</option>`).join("");
+      const citySelect = document.getElementById("regCity");
+      if (citySelect) {
+        citySelect.innerHTML = optionsHtml;
+      }
+      const filterCity = document.getElementById("regFilterCity");
+      if (filterCity) {
+        filterCity.innerHTML = `<option value="">All Cities</option>` +
+          cities.map(c => `<option value="${invEscapeHtml(c)}">${invEscapeHtml(c)}</option>`).join("");
+      }
+      regUpdateBoatOptions();
+    }
+
+    function regUpdateBoatOptions() {
+      const city = document.getElementById("regCity")?.value || "";
+      const boatSelect = document.getElementById("regBoat");
+      if (!boatSelect) return;
+      const boats = CITY_BOATS[city] || [];
+      if (!city) {
+        boatSelect.innerHTML = `<option value="">-- Select City First --</option>`;
+        return;
+      }
+      boatSelect.innerHTML = `<option value="">-- Select Boat --</option>` +
+        boats.map(b => `<option value="${invEscapeHtml(b)}">${invEscapeHtml(b)}</option>`).join("");
+    }
+
+    function regResetForm() {
+      const form = document.getElementById("reg-form");
+      if (form) form.reset();
+      regUpdateBoatOptions();
+    }
+
+    function regShowMessage(text, type) {
+      const el = document.getElementById("regMsg");
+      if (!el) return;
+      el.textContent = text;
+      el.className = "inv-msg " + type;
+      setTimeout(() => { el.className = "inv-msg"; el.textContent = ""; }, 4500);
+    }
+
+    async function regHandleSave(e) {
+      e.preventDefault();
+      const city = document.getElementById("regCity").value.trim();
+      const boat = document.getElementById("regBoat").value.trim();
+      const officialNo = document.getElementById("regOfficialNo").value.trim();
+      const expiryDate = document.getElementById("regExpiryDate").value;
+      const notes = document.getElementById("regNotes").value.trim();
+      const fileInput = document.getElementById("regFile");
+      const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+
+      if (!city || !boat || !expiryDate) {
+        return regShowMessage("Please select a city, boat name, and expiry date.", "error");
+      }
+
+      const list = regGetAllRecords();
+      const existingIdx = list.findIndex(r => r.city === city && r.boat === boat);
+      const recordId = existingIdx >= 0 ? list[existingIdx].id : ("REG-" + Date.now());
+
+      let fileName = existingIdx >= 0 ? (list[existingIdx].fileName || "") : "";
+      let fileType = existingIdx >= 0 ? (list[existingIdx].fileType || "") : "";
+      let hasFile = existingIdx >= 0 ? Boolean(list[existingIdx].hasFile) : false;
+
+      if (file) {
+        try {
+          await regSaveFileToIDB(recordId, file);
+          fileName = file.name;
+          fileType = file.type;
+          hasFile = true;
+        } catch (err) {
+          console.error(err);
+          return regShowMessage("Could not store the uploaded file in browser storage.", "error");
+        }
+      }
+
+      const newRecord = {
+        id: recordId,
+        city,
+        boat,
+        officialNo,
+        expiryDate,
+        notes,
+        fileName,
+        fileType,
+        hasFile,
+        updatedAt: new Date().toISOString()
+      };
+
+      if (existingIdx >= 0) {
+        list[existingIdx] = newRecord;
+      } else {
+        list.unshift(newRecord);
+      }
+
+      regSaveAllRecords(list);
+      regResetForm();
+      regRenderTable();
+      refreshHomeDashboard();
+      regShowMessage(
+        existingIdx >= 0
+          ? `Updated registration for ${boat} (${city}).`
+          : `Saved registration for ${boat} (${city}).`,
+        "success"
+      );
+    }
+
+    async function regDownloadFile(id) {
+      try {
+        const record = regGetAllRecords().find(r => r.id === id);
+        const fileData = await regGetFileFromIDB(id);
+        if (!fileData || !fileData.blob) {
+          showToast("No registration file uploaded for this boat.", "alert-circle");
+          return;
+        }
+        const url = URL.createObjectURL(fileData.blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileData.name || (record ? `${record.boat}_registration` : "boat_registration");
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (err) {
+        console.error(err);
+        showToast("Failed to download registration copy.", "alert-triangle");
+      }
+    }
+
+    function regPromptDelete(id, boatName) {
+      invOpenModal(
+        "Delete Boat Registration",
+        `Are you sure you want to remove the registration record and uploaded file for "${boatName}"?`,
+        async () => {
+          const list = regGetAllRecords().filter(r => r.id !== id);
+          regSaveAllRecords(list);
+          await regDeleteFileFromIDB(id);
+          regRenderTable();
+          refreshHomeDashboard();
+          showToast("Registration deleted.", "trash-2");
+        }
+      );
+    }
+
+    function regRenderTable() {
+      const list = regGetAllRecords();
+      let validCount = 0;
+      let soonCount = 0;
+      let expiredCount = 0;
+
+      const enriched = list.map(r => {
+        const status = regGetStatusInfo(r.expiryDate);
+        if (status.code === "expired") expiredCount++;
+        else if (status.code === "soon") soonCount++;
+        else validCount++;
+        return { ...r, status };
+      });
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt("reg-kpi-total", list.length);
+      setTxt("reg-kpi-valid", validCount);
+      setTxt("reg-kpi-soon", soonCount);
+      setTxt("reg-kpi-expired", expiredCount);
+
+      const banner = document.getElementById("reg-alert-banner");
+      const bannerText = document.getElementById("reg-alert-text");
+      if (banner && bannerText) {
+        if (soonCount > 0 || expiredCount > 0) {
+          const parts = [];
+          if (expiredCount > 0) parts.push(`${expiredCount} boat registration${expiredCount === 1 ? "" : "s"} EXPIRED`);
+          if (soonCount > 0) parts.push(`${soonCount} boat registration${soonCount === 1 ? "" : "s"} expiring within 7 days`);
+          bannerText.textContent = parts.join(" and ") + ". Please renew and upload the updated copy.";
+          banner.classList.remove("hidden");
+        } else {
+          banner.classList.add("hidden");
+        }
+      }
+
+      const query = (document.getElementById("regSearch")?.value || "").trim().toLowerCase();
+      const cityFilter = document.getElementById("regFilterCity")?.value || "";
+      const statusFilter = document.getElementById("regFilterStatus")?.value || "";
+
+      const filtered = enriched
+        .filter(r => {
+          if (cityFilter && r.city !== cityFilter) return false;
+          if (statusFilter && r.status.code !== statusFilter) return false;
+          if (query) {
+            const hay = `${r.boat} ${r.city} ${r.officialNo || ""} ${r.notes || ""}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => new Date(a.expiryDate) - new Date(b.expiryDate));
+
+      const tbody = document.getElementById("regTableBody");
+      if (!tbody) return;
+
+      tbody.innerHTML = filtered.length
+        ? filtered.map(r => `
+            <tr>
+              <td><span class="badge badge-in">${invEscapeHtml(r.city)}</span></td>
+              <td><strong>${invEscapeHtml(r.boat)}</strong>${r.notes ? `<div style="font-size:0.75rem;color:var(--muted);">${invEscapeHtml(r.notes)}</div>` : ""}</td>
+              <td style="font-family:monospace;">${invEscapeHtml(r.officialNo || "—")}</td>
+              <td><strong>${invEscapeHtml(formatDateString(r.expiryDate))}</strong></td>
+              <td><span class="badge ${r.status.badgeClass}">${invEscapeHtml(r.status.label)}</span></td>
+              <td>
+                ${r.hasFile
+                  ? `<button type="button" class="inv-btn inv-btn-secondary" style="padding:5px 10px;font-size:0.8rem;" onclick="regDownloadFile('${r.id}')">⬇ ${invEscapeHtml(r.fileName || "Download")}</button>`
+                  : `<span style="font-size:0.8rem;color:var(--muted);">No file uploaded</span>`}
+              </td>
+              <td>
+                <button type="button" class="inv-btn inv-btn-danger" style="padding:5px 10px;font-size:0.8rem;" onclick="regPromptDelete('${r.id}', '${invEscapeHtml(r.boat).replace(/'/g, "\\'")}')">Delete</button>
+              </td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">No matching boat registrations found.</td></tr>`;
+
+      if (window.lucide) { try { lucide.createIcons(); } catch (e) {} }
+    }
+
     // Bootstrap All Modules
     function bootstrapAll() {
       bootstrapInspectionApp();
       invPopulateCityDropdown();
       invRenderAll();
+      regPopulateCityDropdowns();
+      regRenderTable();
       refreshHomeDashboard();
       if (window.lucide) { try { lucide.createIcons(); } catch (e) {} }
     }
