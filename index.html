@@ -1918,6 +1918,11 @@
     window.cloudSyncHooks = {
       publishReport: async function() {},
       deleteReport: async function() {},
+      publishInventoryTx: async function() {},
+      deleteInventoryTx: async function() {},
+      resetInventoryCloud: async function() {},
+      publishRegistration: async function() {},
+      deleteRegistration: async function() {},
       refreshCloud: function(showNotification) {
         const spinIcon = document.getElementById('sync-spin-icon');
         if (spinIcon) spinIcon.classList.add('animate-spin');
@@ -2293,9 +2298,11 @@
       if (!qty || qty < 1) return invShowMessage("receiveMsg", "Quantity must be at least 1.", "error");
       if (!city) return invShowMessage("receiveMsg", "Please select a city.", "error");
 
+      const newTx = { id: Date.now(), timestamp: new Date().toLocaleString(), partName, type: "RECEIVED", qty, city, boat: "", remarks };
       const list = invLoadTransactions();
-      list.push({ id: Date.now(), timestamp: new Date().toLocaleString(), partName, type: "RECEIVED", qty, city, boat: "", remarks });
+      list.push(newTx);
       invSaveTransactions(list);
+      window.cloudSyncHooks.publishInventoryTx(newTx);
       e.target.reset();
       invTogglePartMode();
       invPopulateCityDropdown();
@@ -2321,8 +2328,10 @@
       if (!boat) return invShowMessage("useMsg", "Please select a boat name.", "error");
       if (qty > available) return invShowMessage("useMsg", `Not enough stock. Only ${available} remaining.`, "error");
 
-      list.push({ id: Date.now(), timestamp: new Date().toLocaleString(), partName, type: "USED", qty, city, boat, remarks });
+      const newTx = { id: Date.now(), timestamp: new Date().toLocaleString(), partName, type: "USED", qty, city, boat, remarks };
+      list.push(newTx);
       invSaveTransactions(list);
+      window.cloudSyncHooks.publishInventoryTx(newTx);
       e.target.reset();
       invPopulateCityDropdown();
       invRenderAll();
@@ -2337,6 +2346,21 @@
         () => {
           const list = invLoadTransactions().filter(tx => tx.id !== id);
           invSaveTransactions(list);
+          window.cloudSyncHooks.deleteInventoryTx(id);
+          invRenderAll();
+          refreshHomeDashboard();
+        }
+      );
+    }
+
+    function invPromptResetData() {
+      invOpenModal(
+        "Reset Demo Data",
+        "Reset all inventory data back to the initial sample log for The Captains Club?",
+        () => {
+          const currentIds = invLoadTransactions().map(tx => tx.id);
+          invSaveTransactions([...DEFAULT_TRANSACTIONS]);
+          window.cloudSyncHooks.resetInventoryCloud(currentIds, DEFAULT_TRANSACTIONS);
           invRenderAll();
           refreshHomeDashboard();
         }
@@ -2639,6 +2663,7 @@
       }
 
       regSaveAllRecords(list);
+      window.cloudSyncHooks.publishRegistration(newRecord);
       regResetForm();
       regRenderTable();
       refreshHomeDashboard();
@@ -2680,6 +2705,7 @@
           const list = regGetAllRecords().filter(r => r.id !== id);
           regSaveAllRecords(list);
           await regDeleteFileFromIDB(id);
+          window.cloudSyncHooks.deleteRegistration(id);
           regRenderTable();
           refreshHomeDashboard();
           showToast("Registration deleted.", "trash-2");
@@ -2784,11 +2810,23 @@
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'auh-fleet-data';
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCoWoYPnJHFaez17rWtYLS7ZVPhBMppJE0",
+      authDomain: "captains-club-operations.firebaseapp.com",
+      projectId: "captains-club-operations",
+      storageBucket: "captains-club-operations.firebasestorage.app",
+      messagingSenderId: "693745158801",
+      appId: "1:693745158801:web:9255591b69166f2c5a0d30",
+      measurementId: "G-4HPYC2GCP2"
+    };
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'captains-club-operations';
     let db = null, auth = null, currentUser = null;
 
     function subscribeRealtime() {
       if (!db || !currentUser) return;
+
+      // 1. Weekly Inspections Sync
       const inspectionsCol = collection(db, 'artifacts', appId, 'public', 'data', 'inspections');
       onSnapshot(inspectionsCol, (snapshot) => {
         const fetchedReports = [];
@@ -2800,13 +2838,39 @@
         refreshHomeDashboard();
         const historyTab = document.getElementById('tab-history');
         if (historyTab && !historyTab.classList.contains('hidden')) renderHistoryList();
-      }, (err) => console.warn("Firestore snapshot warning:", err));
+      }, (err) => console.warn("Inspections snapshot warning:", err));
+
+      // 2. Spare Parts Inventory Sync
+      const inventoryCol = collection(db, 'artifacts', appId, 'public', 'data', 'inventory');
+      onSnapshot(inventoryCol, (snapshot) => {
+        if (snapshot.empty) return;
+        const fetchedTx = [];
+        snapshot.forEach(docSnap => fetchedTx.push(docSnap.data()));
+        fetchedTx.sort((a, b) => Number(a.id) - Number(b.id));
+        invSaveTransactions(fetchedTx);
+        invRenderAll();
+        refreshHomeDashboard();
+      }, (err) => console.warn("Inventory snapshot warning:", err));
+
+      // 3. Boats Licenses Sync (Metadata)
+      const registrationsCol = collection(db, 'artifacts', appId, 'public', 'data', 'registrations');
+      onSnapshot(registrationsCol, (snapshot) => {
+        if (snapshot.empty) return;
+        const fetchedRegs = [];
+        snapshot.forEach(docSnap => fetchedRegs.push(docSnap.data()));
+        fetchedRegs.sort((a, b) => new Date(a.expiryDate || 0) - new Date(b.expiryDate || 0));
+        regSaveAllRecords(fetchedRegs);
+        regRenderTable();
+        refreshHomeDashboard();
+      }, (err) => console.warn("Registrations snapshot warning:", err));
     }
 
     async function initFirebaseSafely() {
       try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
-        const firebaseConfig = JSON.parse(__firebase_config);
+        const firebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
+          ? JSON.parse(__firebase_config)
+          : DEFAULT_FIREBASE_CONFIG;
+
         const app = initializeApp(firebaseConfig);
         db = getFirestore(app);
         auth = getAuth(app);
@@ -2821,6 +2885,8 @@
 
         if (currentUser && db) {
           subscribeRealtime();
+
+          // Inspections Cloud Hooks
           window.cloudSyncHooks.publishReport = async function(report) {
             try {
               const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'inspections', report.id);
@@ -2837,6 +2903,45 @@
               await deleteDoc(docRef);
             } catch (err) { console.warn("Cloud delete warning:", err); }
           };
+
+          // Inventory Cloud Hooks
+          window.cloudSyncHooks.publishInventoryTx = async function(tx) {
+            try {
+              const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'inventory', String(tx.id));
+              await setDoc(docRef, tx);
+            } catch (err) { console.warn("Inventory cloud publish warning:", err); }
+          };
+          window.cloudSyncHooks.deleteInventoryTx = async function(txId) {
+            try {
+              const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'inventory', String(txId));
+              await deleteDoc(docRef);
+            } catch (err) { console.warn("Inventory cloud delete warning:", err); }
+          };
+          window.cloudSyncHooks.resetInventoryCloud = async function(oldIds, defaultList) {
+            try {
+              for (const oldId of oldIds) {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'inventory', String(oldId)));
+              }
+              for (const tx of defaultList) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'inventory', String(tx.id)), tx);
+              }
+            } catch (err) { console.warn("Inventory cloud reset warning:", err); }
+          };
+
+          // Boats Licenses Cloud Hooks
+          window.cloudSyncHooks.publishRegistration = async function(record) {
+            try {
+              const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'registrations', record.id);
+              await setDoc(docRef, record);
+            } catch (err) { console.warn("Registration cloud publish warning:", err); }
+          };
+          window.cloudSyncHooks.deleteRegistration = async function(regId) {
+            try {
+              const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'registrations', regId);
+              await deleteDoc(docRef);
+            } catch (err) { console.warn("Registration cloud delete warning:", err); }
+          };
+
           window.cloudSyncHooks.refreshCloud = function(showNotification) {
             const spinIcon = document.getElementById('sync-spin-icon');
             if (spinIcon) spinIcon.classList.add('animate-spin');
